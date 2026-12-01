@@ -41,6 +41,9 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; 
 .play { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px; background: var(--ink); color: var(--night); font: 600 16px/1.2 var(--display); text-decoration: none; }
 .play small { display: block; font: 400 12px/1.2 var(--hud); letter-spacing: 0.08em; text-transform: uppercase; color: #4B4560; }
 .play svg { flex: none; }
+.badge { display: inline-block; line-height: 0; border-radius: 10px; }
+.badge img { height: 54px; width: auto; }
+.badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .ghost { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
 .ghost:focus-visible, .play:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .beam { height: 8px; border-radius: 4px; background: var(--beam); box-shadow: 0 0 18px rgba(217, 70, 239, 0.7); transform: rotate(-3deg); margin: 44px -40px 0; }
@@ -103,12 +106,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
     <div>
       <div class="brand"><img src="assets/icon-512.png" alt="" width="52" height="52"><span>Tilt Rise</span></div>
       <h1>Stack it. <span class="tilt">Tilt it.</span> Don't let it fall.</h1>
-      <p class="lede">A free physics stacking game for Android. Every block shifts the beam, the weather keeps changing, and one greedy piece can bring the whole tower down.</p>
+      <p class="lede">A free physics stacking game. Blocks of all shapes fall from the sky onto a balance beam, pushed around by the weather. One wrong move and the whole tower topples over.</p>
       <div class="cta">
-        <a class="play" href="#" aria-disabled="true">
-          <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 1.5v21l18-10.5z" fill="currentColor"/></svg>
-          <span><small>Coming soon to</small>Google Play</span>
-        </a>
+        <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="180" height="53"></a>
         <a class="ghost" href="#press">Press kit</a>
       </div>
       <div class="beam" aria-hidden="true"></div>
@@ -132,8 +132,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
       </div>
       <div class="rule">
         <div class="w" aria-hidden="true"><i style="background: #93C5FD"></i><i style="background: #E0F2FE"></i></div>
-        <h3>Watch the sky</h3>
-        <p>Wind pushes falling pieces sideways, rain makes them heavier and snow makes them slide. On the moon it's comet showers and solar wind.</p>
+        <h3>Check the weather</h3>
+        <p>Wind pushes falling pieces sideways, rain makes them heavier and snow makes them slide.</p>
       </div>
       <div class="rule">
         <div class="w" aria-hidden="true"><i style="background: var(--orange)"></i><i style="background: var(--orange)"></i><i style="background: var(--orange)"></i></div>
@@ -183,7 +183,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
           <dt>Game</dt><dd>Tilt Rise</dd>
           <dt>Developer</dt><dd>Tilt Rise Games</dd>
           <dt>Platform</dt><dd>Android (Google Play)</dd>
-          <dt>Release</dt><dd>Coming soon to Google Play</dd>
+          <dt>Release</dt><dd>Out now on <a href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise">Google Play</a> (November 30, 2026)</dd>
           <dt>Price</dt><dd>Free, with optional ads</dd>
           <dt>Genre</dt><dd>Physics puzzle, stacking</dd>
           <dt>Players</dt><dd>1, all ages, no account needed, works offline</dd>
