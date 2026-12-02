@@ -1,77 +1,123 @@
-<title>Tilt Rise</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tilt Rise: Stack &amp; Balance</title>
 <meta name="description" content="Tilt Rise is a free physics stacking game for Android: stack falling blocks on a beam that pivots, and don't let it tip.">
+<meta property="og:title" content="Tilt Rise: Stack & Balance">
+<meta property="og:description" content="A free physics stacking game. Blocks of all shapes fall from the sky onto a balance beam, pushed around by the weather.">
+<meta property="og:image" content="assets/feature-graphic.jpg">
+<meta name="theme-color" content="#0B0912">
+<link rel="icon" href="assets/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Tektur:wght@400;600&display=swap">
 <style>
-/* Layout: a neon night street — a tilted beam runs under the hero; sections sit on dark asphalt with one hot gradient (the game's beam) as the only loud element. Single dark look, by choice: it is the game's own palette. */
+/* The page is one long fall: a sticky stage holds a canvas (blocks, beams, weather, clouds) and
+   text layers anchored to the same world, so scrolling moves a camera down through it. */
 :root {
   color-scheme: dark;
-  --night: #0B0912;      /* page */
-  --asphalt: #14111F;    /* raised surfaces */
-  --line: #2A2440;       /* hairlines */
-  --ink: #F4F1FB;        /* text */
-  --mute: #A49DBA;       /* secondary text */
-  --cyan: #67E8F9;       /* light blocks */
-  --orange: #FB923C;     /* medium blocks */
-  --magenta: #D946EF;    /* heavy blocks */
+  --night: #0B0912; --asphalt: #14111F; --line: #2A2440;
+  --ink: #F4F1FB; --mute: #A49DBA;
+  --cyan: #67E8F9; --orange: #FB923C; --magenta: #D946EF;
   --beam: linear-gradient(90deg, #3B82F6 0%, #D946EF 55%, #FB923C 100%);
   --display: 'Outfit', 'Avenir Next', system-ui, sans-serif;
-  --body: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hud: 'Tektur', ui-monospace, 'SF Mono', monospace;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.6 var(--body); }
+html { background: var(--night); }
+body { margin: 0; background: var(--night); color: var(--ink); font: 400 17px/1.6 var(--display); overflow-x: clip; }
 a { color: var(--cyan); }
-.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
-.eyebrow { font: 600 12px/1 var(--hud); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance; margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eyebrow { font: 600 12px/1 var(--hud); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: max(18px, env(safe-area-inset-left, 0px)); }
 
-/* ---------- hero ---------- */
-.hero { position: relative; overflow: hidden; padding-block: 56px 72px; background:
-  radial-gradient(60% 50% at 75% 35%, rgba(217, 70, 239, 0.22), transparent 70%),
-  radial-gradient(40% 40% at 15% 80%, rgba(103, 232, 249, 0.10), transparent 70%), var(--night); }
-.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
-.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-.brand img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 24px rgba(217, 70, 239, 0.45); }
-.brand span { font: 800 22px/1 var(--display); letter-spacing: 0.02em; }
-.hero h1 { font-size: clamp(42px, 7vw, 76px); font-weight: 800; letter-spacing: -0.02em; }
-.hero h1 .tilt { display: inline-block; transform: rotate(-4deg); transform-origin: 30% 80%; background: var(--beam); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero p.lede { font-size: 20px; color: var(--mute); max-width: 32ch; margin: 22px 0 30px; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.play { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px; background: var(--ink); color: var(--night); font: 600 16px/1.2 var(--display); text-decoration: none; }
-.play small { display: block; font: 400 12px/1.2 var(--hud); letter-spacing: 0.08em; text-transform: uppercase; color: #4B4560; }
-.play svg { flex: none; }
+/* ---------- top bar ---------- */
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px max(14px, env(safe-area-inset-left, 0px)); padding-top: max(10px, env(safe-area-inset-top, 0px));
+  background: linear-gradient(rgba(11, 9, 18, 0.85), rgba(11, 9, 18, 0)); pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar .me { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 800 17px/1 var(--display); letter-spacing: 0.02em; opacity: 0; transition: opacity 0.4s; }
+.bar.on .me { opacity: 1; }
+.bar .me img { width: 32px; height: 32px; border-radius: 9px; }
+.bar nav { display: flex; align-items: center; gap: 6px; }
+.bar nav a.txt { color: var(--ink); text-decoration: none; font: 600 14px/1 var(--display); padding: 10px 12px; border-radius: 10px; }
+.bar nav a.txt:hover { background: rgba(255, 255, 255, 0.08); }
+.bar nav a.gp { line-height: 0; margin-left: 4px; }
+.bar nav a.gp img { height: 38px; width: auto; }
+.bar a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 560px) { .bar nav a.txt { display: none; } .bar nav a.gp img { height: 34px; } }
+
+/* ---------- the story ---------- */
+#story { position: relative; height: 1160svh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; will-change: transform; pointer-events: none; }
+.layer .pe { pointer-events: auto; }
+
+/* hero */
+.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 20px 60px; }
+.logo { position: relative; flex: none; width: min(520px, 86vw); aspect-ratio: 600 / 367; }
+.logo img { height: auto; }
+.logo .tilt { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 89.6%; }
+.logo .ball { position: absolute; left: 50%; top: 66.4%; width: 9.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #6B7484, #151A23 70%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+.logo .rise { position: absolute; left: 0; bottom: 0; width: 100%; }
+.hero .lede { max-width: 34ch; margin: 18px 0 26px; font-size: clamp(17px, 2.2vw, 20px); color: #CFC8E3; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; align-items: center; }
 .badge { display: inline-block; line-height: 0; border-radius: 10px; }
-.badge img { height: 54px; width: auto; }
-.badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.ghost { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
-.ghost:focus-visible, .play:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.beam { height: 8px; border-radius: 4px; background: var(--beam); box-shadow: 0 0 18px rgba(217, 70, 239, 0.7); transform: rotate(-3deg); margin: 44px -40px 0; }
-.phone { justify-self: center; width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: 34px; padding: 10px; background: #05040A; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(217, 70, 239, 0.25); max-width: 100%; }
-.phone video { width: 100%; height: 100%; border-radius: 26px; object-fit: cover; display: block; background: #000; }
+.badge img { height: 56px; width: auto; }
+.ghost { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; background: rgba(20, 17, 31, 0.6); }
+.badge:focus-visible, .ghost:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.cue { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 11px/1 var(--hud); letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
+.cue i { width: 22px; height: 34px; border: 2px solid var(--mute); border-radius: 12px; position: relative; }
+.cue i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--ink); animation: wheel 1.6s ease-in-out infinite; }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 
-/* ---------- sections ---------- */
-section { padding-block: 72px; border-top: 1px solid var(--line); }
-section h2 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 800; margin: 10px 0 18px; }
-section > .wrap > p { color: var(--mute); max-width: 62ch; margin: 0; }
+/* stack it / tilt it */
+.words { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.08em; font: 800 clamp(48px, 11vw, 128px)/1.02 var(--display); letter-spacing: -0.03em; padding-inline: 16px; }
+.words span { display: block; text-shadow: 0 6px 40px rgba(11, 9, 18, 0.9); }
+.words .t2 { background: var(--beam); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.45)); }
+.words .t3 { font-size: 0.56em; letter-spacing: -0.01em; margin-top: 0.3em; color: var(--ink); }
 
-.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
-.rule { background: var(--asphalt); border: 1px solid var(--line); border-radius: 18px; padding: 22px; min-width: 0; }
-.rule .w { display: flex; gap: 6px; margin-bottom: 16px; }
-.rule .w i { width: 22px; height: 22px; border-radius: 6px; display: block; }
-.rule h3 { font-size: 21px; font-weight: 600; margin-bottom: 8px; }
-.rule p { margin: 0; color: var(--mute); font-size: 16px; }
+/* beam scenes: text sits near the top, the canvas draws the beam below */
+.top { position: absolute; left: 0; right: 0; top: 0; padding: max(84px, 11svh) 22px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.top .eyebrow { margin-bottom: 12px; }
+.top h2.big { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; text-shadow: 0 4px 30px rgba(11, 9, 18, 0.7); }
+.top p { margin: 0; max-width: 30ch; font-size: clamp(18px, 2.4vw, 24px); line-height: 1.4; color: var(--ink); text-shadow: 0 2px 18px rgba(11, 9, 18, 0.9); }
+.top p b { color: var(--cyan); font-weight: 600; }
+.wx { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20, 17, 31, 0.75); font: 600 12px/1 var(--hud); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; }
+.chip svg { width: 16px; height: 16px; }
 
-.shots { display: flex; gap: 16px; overflow-x: auto; padding: 8px 2px 18px; margin-top: 36px; scroll-snap-type: x mandatory; }
-.shots img { flex: none; width: 220px; max-width: 70vw; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 18px; border: 1px solid var(--line); scroll-snap-align: start; }
-
-.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 30px; padding: 0; list-style: none; }
-.scenes li { background: var(--asphalt); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-weight: 600; }
-.scenes li span { display: block; font: 400 13px/1.4 var(--body); color: var(--mute); margin-top: 2px; }
-.scenes li.event { border-color: rgba(251, 146, 60, 0.6); }
-.scenes li.event em { display: block; margin-bottom: 6px; font: 600 11px/1 var(--hud); letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); font-style: normal; }
+/* ---------- scene cards ---------- */
+#scenes { position: relative; background: linear-gradient(#0E1430, var(--night) 40%); }
+#scenes .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+#scenes header { padding: 0 22px; margin: 0 auto 26px; max-width: 760px; text-align: center; }
+#scenes h2 { font-size: clamp(30px, 4.6vw, 48px); font-weight: 800; margin: 12px 0 10px; }
+#scenes header p { margin: 0; color: var(--mute); font-size: clamp(15px, 1.8vw, 18px); }
+.track { display: flex; gap: clamp(24px, 2.4vw, 32px); padding-inline: 50vw; width: max-content; will-change: transform; perspective: 1200px; }
+.card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; position: relative; flex: none; width: clamp(200px, 23vw, 290px); aspect-ratio: 520 / 827; max-height: 58svh; border-radius: 22px; overflow: hidden;
+  background: #000; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+  transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg)) scale(var(--sc, 1)) rotateX(var(--rx)) rotateY(var(--ry)); transition: box-shadow 0.3s; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 45%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.card:hover::after { opacity: 1; }
+.card:hover { box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(103, 232, 249, 0.5), 0 0 40px rgba(103, 232, 249, 0.25); }
+.card .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 16px; background: linear-gradient(transparent, rgba(5, 4, 10, 0.92) 55%); }
+.card h3 { font-size: 20px; font-weight: 800; }
+.card p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.4; color: #CFC8E3; }
+.card em { display: inline-block; margin-bottom: 6px; font: 600 10.5px/1 var(--hud); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); font-style: normal; }
+.card.event { border-color: rgba(251, 146, 60, 0.6); }
+.progress { margin: 26px auto 0; width: min(280px, 60vw); height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 100%; background: var(--beam); transform-origin: 0 50%; transform: scaleX(0); }
 
 /* ---------- press kit ---------- */
+#press { padding-block: 96px 80px; border-top: 1px solid var(--line); }
+#press h2 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 800; margin: 10px 0 14px; }
+#press .wrap > p { color: var(--mute); max-width: 62ch; margin: 0; }
 .kit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px; margin-top: 36px; align-items: start; }
 .facts { background: var(--asphalt); border: 1px solid var(--line); border-radius: 18px; padding: 8px 20px; }
 .facts dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); }
@@ -79,108 +125,126 @@ section > .wrap > p { color: var(--mute); max-width: 62ch; margin: 0; }
 .facts dt { font: 600 12px/1.6 var(--hud); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); padding-right: 18px; }
 .facts dl > :nth-last-child(-n+2) { border-bottom: 0; }
 .copy h3 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
-.copy p { margin: 0 0 22px; color: var(--ink); }
-.copy ul { margin: 0 0 22px; padding-left: 20px; color: var(--ink); }
+.copy p { margin: 0 0 22px; }
+.copy ul { margin: 0 0 22px; padding-left: 20px; }
 .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-top: 36px; }
-.asset { background: var(--asphalt); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); }
+.asset { background: var(--asphalt); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); transition: transform 0.25s, border-color 0.25s; }
+.asset:hover { transform: translateY(-4px); border-color: rgba(103, 232, 249, 0.5); }
 .asset img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #000; }
 .asset span { padding: 10px 12px; font-size: 14px; font-weight: 600; }
 .asset span small { display: block; color: var(--mute); font-weight: 400; font-family: var(--hud); font-size: 11px; letter-spacing: 0.06em; }
 .note { margin-top: 18px; font-size: 14px; color: var(--mute); }
-.todo { color: var(--orange); font-family: var(--hud); font-size: 0.9em; }
-
+.rv { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2, .8, .2, 1); }
+.rv.in { opacity: 1; transform: none; }
 footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--mute); font-size: 14px; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
-
-@media (max-width: 820px) {
-  .hero .wrap, .kit { grid-template-columns: minmax(0, 1fr); }
-  .rules { grid-template-columns: minmax(0, 1fr); }
-  .phone { width: min(280px, 100%); }
-  .beam { margin-inline: -16px; }
-}
-@media (prefers-reduced-motion: reduce) { .hero h1 .tilt { transform: none; } }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; }
+footer .badge img { height: 44px; }
+@media (max-width: 820px) { .kit { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .cue i::after { animation: none; } }
 </style>
+</head>
+<body>
 
-<header class="hero">
-  <div class="wrap">
-    <div>
-      <div class="brand"><img src="assets/icon-512.png" alt="" width="52" height="52"><span>Tilt Rise</span></div>
-      <h1>Stack it. <span class="tilt">Tilt it.</span> Don't let it fall.</h1>
+<div class="bar" id="bar">
+  <a class="me" href="#top" aria-label="Tilt Rise, back to top"><img src="assets/icon-512.png" alt="" width="32" height="32">Tilt Rise</a>
+  <nav aria-label="Site">
+    <a class="txt" href="#scenes">Scenes</a>
+    <a class="txt" href="#press">Press kit</a>
+    <a class="gp" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="129" height="38"></a>
+  </nav>
+</div>
+
+<main id="top">
+<section id="story" aria-label="Tilt Rise">
+  <div class="stage" id="stage">
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <div class="layer hero" data-scene="0">
+      <h1 class="sr">Tilt Rise: Stack &amp; Balance</h1>
+      <div class="logo" aria-hidden="true">
+        <img class="tilt" id="logoTilt" src="assets/logo-tilt.png" alt="" width="600" height="290">
+        <div class="ball"></div>
+        <img class="rise" src="assets/logo-rise.png" alt="" width="600" height="77">
+      </div>
       <p class="lede">A free physics stacking game. Blocks of all shapes fall from the sky onto a balance beam, pushed around by the weather. One wrong move and the whole tower topples over.</p>
-      <div class="cta">
-        <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="180" height="53"></a>
+      <div class="cta pe">
+        <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="190" height="56"></a>
         <a class="ghost" href="#press">Press kit</a>
       </div>
-      <div class="beam" aria-hidden="true"></div>
+      <div class="cue" aria-hidden="true"><i></i>Scroll</div>
     </div>
-    <div class="phone">
-      <video src="assets/trailer.mp4" poster="assets/poster.jpg" autoplay muted loop playsinline controls aria-label="Tilt Rise trailer"></video>
-    </div>
-  </div>
-</header>
 
-<section id="play">
-  <div class="wrap">
-    <div class="eyebrow">How it plays</div>
-    <h2>Three weights, one beam, no safety net</h2>
-    <p>Blocks fall onto a beam balanced on a single ball. Light, medium and heavy pieces push it differently, so where you drop each one matters as much as how high you build.</p>
-    <div class="rules">
-      <div class="rule">
-        <div class="w" aria-hidden="true"><i style="background: var(--cyan)"></i><i style="background: var(--orange)"></i><i style="background: var(--magenta)"></i></div>
-        <h3>Balance the weight</h3>
-        <p>The beam tips toward the heavy side. Lean too far and the tower slides, wobbles and falls in slow motion.</p>
-      </div>
-      <div class="rule">
-        <div class="w" aria-hidden="true"><i style="background: #93C5FD"></i><i style="background: #E0F2FE"></i></div>
-        <h3>Check the weather</h3>
-        <p>Wind pushes falling pieces sideways, rain makes them heavier and snow makes them slide.</p>
-      </div>
-      <div class="rule">
-        <div class="w" aria-hidden="true"><i style="background: var(--orange)"></i><i style="background: var(--orange)"></i><i style="background: var(--orange)"></i></div>
-        <h3>Climb into the clouds</h3>
-        <p>Classic gets harder the higher you go. Up in the sky, pieces fall faster and only heavy blocks are left.</p>
+    <div class="layer words" data-scene="1">
+      <h2 class="sr">Stack it. Tilt it. Don't let it fall.</h2>
+      <span class="t1" aria-hidden="true">Stack it.</span>
+      <span class="t2" aria-hidden="true">Tilt it.</span>
+      <span class="t3" aria-hidden="true">Don't let it fall.</span>
+    </div>
+
+    <div class="layer" data-scene="2">
+      <div class="top">
+        <div class="eyebrow">How it plays</div>
+        <h2 class="sr">Balance the weight</h2>
+        <p>The beam tips toward the heavy side. <b>Light</b>, <b style="color: var(--orange)">medium</b> and <b style="color: var(--magenta)">heavy</b> blocks push it differently. Lean too far and it all goes over.</p>
       </div>
     </div>
-    <div class="shots" role="list" aria-label="Screenshots">
-      <img role="listitem" src="assets/screenshot-1.jpg" alt="Neon Nights: stacking blocks above a neon beach strip" loading="lazy">
-      <img role="listitem" src="assets/screenshot-2.jpg" alt="A funny moment spotted in the background while playing" loading="lazy">
-      <img role="listitem" src="assets/screenshot-3.jpg" alt="Snow falling in the mountain valley" loading="lazy">
-      <img role="listitem" src="assets/screenshot-4.jpg" alt="Halloween Hollow event scene" loading="lazy">
-      <img role="listitem" src="assets/screenshot-5.jpg" alt="A tall tower climbing into the sky" loading="lazy">
-      <img role="listitem" src="assets/screenshot-6.jpg" alt="The Tilt Rise home screen" loading="lazy">
+
+    <div class="layer" data-scene="3">
+      <div class="top">
+        <div class="eyebrow">How it plays</div>
+        <h2 class="sr">Check the weather</h2>
+        <div class="wxbox" style="position: relative; width: 100%; height: 9em;">
+          <div class="wx" data-wx="0"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>Wind</span><p>Wind pushes falling pieces sideways.</p></div>
+          <div class="wx" data-wx="1"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.6 1.5A3.5 3.5 0 0 1 17 15M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>Rain</span><p>Rain makes them heavier, so every landing hits harder.</p></div>
+          <div class="wx" data-wx="2"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 3 3-3M9 21l3-3 3 3"/></svg>Snow</span><p>Snow freezes the blocks, and icy blocks slide.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer" data-scene="6">
+      <div class="top">
+        <div class="eyebrow">How high can you go?</div>
+        <h2 class="big">Climb into the clouds</h2>
+        <p>Classic gets harder the higher you go. Up in the sky, pieces fall faster and only <b style="color: var(--magenta)">heavy</b> blocks are left.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="scenes">
-  <div class="wrap">
-    <div class="eyebrow">Scenes</div>
-    <h2>Every scene has something going on behind you</h2>
-    <p>Each world reacts to the weather and to your tower, and hides small funny moments to spot: a celebrity mobbed by paparazzi, a dancing flamingo, a witch whose broom gives out.</p>
-    <ul class="scenes">
-      <li>Neon Nights<span>Hotels, palm trees and a beach party at night</span></li>
-      <li>Mountain valley<span>Cherry blossoms, deer and holiday lights in the snow</span></li>
-      <li>Desert canyon<span>Tumbleweeds and a sunset over the mesas</span></li>
-      <li>Blossom garden<span>Koi ponds and petals on the wind</span></li>
-      <li>Polar ice<span>Penguins, sled dogs and the northern lights</span></li>
-      <li>City park<span>Picnics, frisbees and pigeons</span></li>
-      <li>City night<span>Rooftops and lit windows</span></li>
-      <li>Farm<span>Barns, cows and a pig that loves mud</span></li>
-      <li>Moon base<span>Low-gravity neighbours and a curious UFO</span></li>
-      <li class="event"><em>Seasonal events</em>Harvest Table, Winter Village and more<span>Holiday scenes that visit for a few weeks each year, with their own goals</span></li>
-    </ul>
+<section id="scenes" aria-labelledby="scenes-h">
+  <div class="pin">
+    <header>
+      <div class="eyebrow">Scenes</div>
+      <h2 id="scenes-h">Every scene has something going on behind you</h2>
+      <p>Each world reacts to the weather and to your tower, and hides small funny moments to spot.</p>
+    </header>
+    <div class="track" id="track">
+      <article class="card"><img src="assets/scene-neon-nights.jpg" alt="Neon Nights scene" loading="lazy"><div class="meta"><h3>Neon Nights</h3><p>Hotels, palm trees and a beach party at night</p></div></article>
+      <article class="card"><img src="assets/scene-mountain-valley.jpg" alt="Mountain valley scene" loading="lazy"><div class="meta"><h3>Mountain valley</h3><p>Cherry blossoms, deer and holiday lights in the snow</p></div></article>
+      <article class="card"><img src="assets/scene-desert-canyon.jpg" alt="Desert canyon scene" loading="lazy"><div class="meta"><h3>Desert canyon</h3><p>Tumbleweeds and a sunset over the mesas</p></div></article>
+      <article class="card"><img src="assets/scene-blossom-garden.jpg" alt="Blossom garden scene" loading="lazy"><div class="meta"><h3>Blossom garden</h3><p>Koi ponds and petals on the wind</p></div></article>
+      <article class="card"><img src="assets/scene-polar-ice.jpg" alt="Polar ice scene" loading="lazy"><div class="meta"><h3>Polar ice</h3><p>Penguins, sled dogs and the northern lights</p></div></article>
+      <article class="card"><img src="assets/scene-city-park.jpg" alt="City park scene" loading="lazy"><div class="meta"><h3>City park</h3><p>Picnics, frisbees and pigeons</p></div></article>
+      <article class="card"><img src="assets/scene-city-night.jpg" alt="City night scene" loading="lazy"><div class="meta"><h3>City night</h3><p>Rooftops and lit windows</p></div></article>
+      <article class="card"><img src="assets/scene-farm.jpg" alt="Farm scene" loading="lazy"><div class="meta"><h3>Farm</h3><p>Barns, cows and a pig that loves mud</p></div></article>
+      <article class="card"><img src="assets/scene-moon-base.jpg" alt="Moon base scene" loading="lazy"><div class="meta"><h3>Moon base</h3><p>Low-gravity neighbours and a curious UFO</p></div></article>
+      <article class="card event"><img src="assets/scene-winter-village.jpg" alt="Winter Village event scene" loading="lazy"><div class="meta"><em>Seasonal event</em><h3>Winter Village</h3><p>Holiday scenes like this visit for a few weeks each year, with their own goals</p></div></article>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
   </div>
 </section>
 
 <section id="press">
   <div class="wrap">
-    <div class="eyebrow">Press kit</div>
-    <h2>Everything you need to write about Tilt Rise</h2>
-    <p>Use any of the text and images below. Screenshots and video are captured from the game.</p>
+    <div class="rv">
+      <div class="eyebrow">Press kit</div>
+      <h2>Everything you need to write about Tilt Rise</h2>
+      <p>Use any of the text and images below. Screenshots and video are captured from the game.</p>
+    </div>
     <div class="kit">
-      <div class="facts">
+      <div class="facts rv">
         <dl>
-          <dt>Game</dt><dd>Tilt Rise</dd>
+          <dt>Game</dt><dd>Tilt Rise: Stack &amp; Balance</dd>
           <dt>Developer</dt><dd>Tilt Rise Games</dd>
           <dt>Platform</dt><dd>Android (Google Play)</dd>
           <dt>Release</dt><dd>Out now on <a href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise">Google Play</a> (November 30, 2026)</dd>
@@ -190,11 +254,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
           <dt>Contact</dt><dd><a href="mailto:tiltrise.games@gmail.com">tiltrise.games@gmail.com</a></dd>
         </dl>
       </div>
-      <div class="copy">
+      <div class="copy rv">
         <h3>Short description</h3>
         <p>Stack falling blocks on a tilting beam. Beat the wind, rain and snow. Don't tip!</p>
         <h3>About the game</h3>
-        <p>Tilt Rise is a calm-but-tense balancing puzzle. Blocks fall onto a beam that pivots in the middle, and every block shifts the balance. Players place light, medium and heavy pieces with care while wind, rain and snow change how they behave, and the tower gets harder to hold up the higher it climbs. Each of the nine launch scenes reacts to the weather and hides small funny moments in the background, and seasonal events like Halloween Hollow and the Harvest Table add limited-time goals.</p>
+        <p>Tilt Rise is a calm-but-tense balancing puzzle. Blocks fall onto a beam that pivots in the middle, and every block shifts the balance. Players place light, medium and heavy pieces with care while wind, rain and snow change how they behave, and the tower gets harder to hold up the higher it climbs. Each of the nine launch scenes reacts to the weather and hides small funny moments in the background, and seasonal events like Halloween Hollow, the Harvest Table and Winter Village add limited-time goals.</p>
         <h3>Features</h3>
         <ul>
           <li>Real physics: towers lean, slide and topple</li>
@@ -206,19 +270,688 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
         </ul>
       </div>
     </div>
-    <div class="assets">
-      <a class="asset" href="assets/trailer.mp4" target="_blank" rel="noopener"><img src="assets/poster.jpg" alt=""><span>Trailer<small>MP4 · 720×1280 · 30 s</small></span></a>
-      <a class="asset" href="assets/icon-512.png" target="_blank" rel="noopener"><img src="assets/icon-512.png" alt="" style="object-fit: contain; background: #08080C"><span>App icon<small>PNG · 512×512</small></span></a>
-      <a class="asset" href="assets/feature-graphic.jpg" target="_blank" rel="noopener"><img src="assets/feature-graphic.jpg" alt=""><span>Banner<small>JPG · 1024×500</small></span></a>
-      <a class="asset" href="assets/screenshot-1.jpg" target="_blank" rel="noopener"><img src="assets/screenshot-1.jpg" alt=""><span>Screenshots 1-6<small>JPG · 1080×1920</small></span></a>
+    <div class="assets rv">
+      <a class="asset" href="assets/trailer.mp4" target="_blank" rel="noopener"><img src="assets/poster.jpg" alt="" loading="lazy"><span>Trailer<small>MP4 · 720×1280 · 30 s</small></span></a>
+      <a class="asset" href="assets/icon-512.png" target="_blank" rel="noopener"><img src="assets/icon-512.png" alt="" loading="lazy" style="object-fit: contain; background: #08080C"><span>App icon<small>PNG · 512×512</small></span></a>
+      <a class="asset" href="assets/feature-graphic.jpg" target="_blank" rel="noopener"><img src="assets/feature-graphic.jpg" alt="" loading="lazy"><span>Banner<small>JPG · 1024×500</small></span></a>
+      <a class="asset" href="assets/screenshot-1.jpg" target="_blank" rel="noopener"><img src="assets/screenshot-1.jpg" alt="" loading="lazy"><span>Screenshots 1-6<small>JPG · 1080×1920</small></span></a>
     </div>
     <p class="note">Open an asset to see it full size, then save it. All six screenshots are in the assets folder as screenshot-1.jpg to screenshot-6.jpg.</p>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
     <span>© 2026 Tilt Rise</span>
+    <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="149" height="44"></a>
     <span><a href="privacy.html">Privacy policy</a></span>
   </div>
 </footer>
+
+<script>
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const story = document.getElementById('story');
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('fx');
+  let ctx = cv.getContext('2d');
+  const layers = [...stage.querySelectorAll('.layer')].map((el) => ({el, at: +el.dataset.scene}));
+  const logoTilt = document.getElementById('logoTilt');
+  const wxEls = [...stage.querySelectorAll('[data-wx]')];
+  const words = stage.querySelectorAll('.words span');
+  const bar = document.getElementById('bar');
+
+  // ---------- helpers ----------
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const win = (u, a, b, f = 0.12) => sstep(a - f, a + f, u) * (1 - sstep(b - f, b + f, u));
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  // ---------- the timeline (u = viewport heights scrolled) ----------
+  const U_END = 10.6;
+  const CAM = [[0, 0], [0.55, 0], [1.35, 1], [2.6, 1], [3.3, 2], [5.25, 2], [5.95, 3], [8.35, 3], [9.55, 6]];
+  const camAt = (u) => {
+    for (let i = 1; i < CAM.length; i++) {
+      if (u < CAM[i][0]) { const [u0, y0] = CAM[i - 1], [u1, y1] = CAM[i]; return lerp(y0, y1, ease(clamp((u - u0) / (u1 - u0), 0, 1))); }
+    }
+    return CAM[CAM.length - 1][1];
+  };
+
+  // pieces: cells as [dx, dy], dy up
+  const SH = {
+    O: [[0, 0], [1, 0], [0, 1], [1, 1]], I3: [[0, 0], [1, 0], [2, 0]], I2: [[0, 0], [1, 0]], V3: [[0, 0], [0, 1], [0, 2]], V2: [[0, 0], [0, 1]],
+    L: [[0, 0], [1, 0], [2, 0], [0, 1]], J: [[0, 0], [1, 0], [2, 0], [2, 1]], T: [[0, 0], [1, 0], [2, 0], [1, 1]], S1: [[0, 0]],
+  };
+  const MASS = {l: 1, m: 2, h: 3};
+  const COL = {
+    l: ['#A5F3FC', '#22B8D6', '#CFFAFE'], m: ['#FDBA74', '#EA6F14', '#FED7AA'], h: ['#F0ABFC', '#A21CAF', '#F5D0FE'],
+  };
+
+  // beam scenes, anchored at world y = at * H
+  const BEAMS = [
+    {at: 2, title: 'Balance the weight', chips: true, drops: [
+      {u: 3.45, s: 'O', k: 'l', col: -5}, {u: 3.7, s: 'I3', k: 'm', col: 1}, {u: 3.95, s: 'L', k: 'm', col: -4},
+      {u: 4.2, s: 'T', k: 'l', col: 2}, {u: 4.45, s: 'I2', k: 'h', col: -2}, {u: 4.7, s: 'I3', k: 'h', col: 2, rider: {dx: 1, say: [['Incoming!', 4.42, 4.72], ['Whoa!', 5.06, 5.28], ['Not again!', 5.3, 5.62]], up: [4.4, 4.72]}}, {u: 4.97, s: 'V3', k: 'h', col: 5},
+    ], tip: {u: 5.06, dur: 0.36, dir: 1}},
+    {at: 3, title: 'Check the weather', chips: true, freeze: [7.42, 7.72], drops: [
+      {u: 6.2, s: 'T', k: 'm', col: -3, wind: 1}, {u: 6.5, s: 'I3', k: 'l', col: 1, wind: 1},
+      {u: 6.92, s: 'O', k: 'h', col: -1, wet: 1, rider: {dx: 1, umbrella: 1, say: [['Should have stayed home.', 6.98, 7.4], ['Brrr!', 7.5, 7.85], ['Wheee!', 8.02, 8.4]], up: [8.0, 8.5]}}, {u: 7.18, s: 'I2', k: 'm', col: 3, wet: 1},
+      {u: 7.6, s: 'L', k: 'l', col: -5}, {u: 7.82, s: 'V2', k: 'h', col: -6},
+    ], tip: {u: 7.98, dur: 0.42, dir: -1}},
+    {at: 6, title: 'Climb into the clouds', tower: true, drops: [
+      {u: 9.55, s: 'T', k: 'h', col: -2, follow: 8.35, rider: {dx: 1, say: [['Aaaaah!', 8.45, 9.4], ['Made it!', 9.58, 9.84], ['Hey! Watch it!', 9.88, 10.16], ['Nice view.', 10.22, 11]], up: [9.58, 9.84]}}, {u: 9.86, s: 'I2', k: 'h', col: 1, fast: 1}, {u: 10.12, s: 'V2', k: 'h', col: -3, fast: 1},
+    ]},
+  ];
+  // stack every piece on a height map once (in cells)
+  for (const b of BEAMS) {
+    const h = {};
+    for (const d of b.drops) {
+      const cells = SH[d.s];
+      let lvl = 0;
+      for (const [dx, dy] of cells) lvl = Math.max(lvl, (h[d.col + dx] || 0) - dy);
+      for (const [dx, dy] of cells) h[d.col + dx] = Math.max(h[d.col + dx] || 0, lvl + dy + 1);
+      d.lvl = lvl;
+      const w = Math.max(...cells.map((c) => c[0])) + 1, ht = Math.max(...cells.map((c) => c[1])) + 1;
+      d.w = w; d.h = ht;
+      d.cx = d.col + w / 2; // centre in cells from beam middle
+      d.m = MASS[d.k] * (d.wet ? 1.6 : 1) * cells.length / 2;
+      d.dur = d.follow ? d.u - d.follow : d.fast ? 0.17 : 0.3;
+      d.spin = (rnd() - 0.5) * 1.4;
+    }
+  }
+
+  // ---------- sizes ----------
+  let W = 0, H = 0, dpr = 1, c = 26, L = 170, pt = 32;
+  const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('800 40px Outfit'), document.fonts.load('600 12px Tektur')]).catch(() => {}) : Promise.resolve();
+  function size() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const widthChanged = w !== W;
+    if (!widthChanged && Math.abs(h - H) < 120 && W) return; // ignore mobile toolbar wobble
+    W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    c = Math.round(clamp(Math.min(W / 15, H / 22), 22, 44));
+    K = clamp(c / 19, 1.25, 2.1);
+    L = Math.min(W * 0.44, c * 8.6);
+    pt = Math.round(c * 1.3);
+    story.style.height = Math.round((U_END + 1) * H) + 'px';
+    sprites.clear();
+    layoutCards();
+  }
+
+  // ---------- ambient blocks (faint, far away) ----------
+  const AMB = Array.from({length: 26}, () => ({x: rnd(), y: rnd(), sp: 0.25 + rnd() * 0.35, s: 0.5 + rnd() * 0.5, k: 'lmh'[Math.floor(rnd() * 3)], sh: ['S1', 'I2', 'O', 'T', 'L', 'V2'][Math.floor(rnd() * 6)], r: rnd() * 6, vr: (rnd() - 0.5) * 2, on: rnd() * 0.8}));
+  // the bright rain of blocks around "Stack it. Tilt it."
+  const RAIN = Array.from({length: 22}, (_, i) => ({x: rnd(), y: rnd(), sp: 0.9 + rnd() * 0.6, k: 'lmh'[i % 3], sh: ['O', 'T', 'L', 'I3', 'J', 'S1', 'V2'][Math.floor(rnd() * 7)], r: rnd() * 6, vr: (rnd() - 0.5) * 3, side: rnd()}));
+  const CLOUDS = Array.from({length: 26}, (_, i) => ({x: rnd(), wy: 3.5 + rnd() * 2.2, pf: [0.55, 1, 1.6][i % 3], s: 0.6 + rnd() * 0.9}));
+  const SKY = Array.from({length: 70}, () => ({x: rnd(), y: rnd(), r: rnd() * 1.2 + 0.3, tw: rnd() * 6}));
+  const WX = Array.from({length: 140}, () => ({x: rnd(), y: rnd(), z: rnd()}));
+
+  // ---------- drawing ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  // plain blocks are drawn once per size and colour, then stamped
+  const sprites = new Map();
+  function cell(x, y, s, k, icy = 0, wet = 0, alpha = 1) {
+    if (!icy && !wet) {
+      const key = k + Math.round(s * 4) + '@' + dpr;
+      let sp = sprites.get(key);
+      if (!sp) {
+        sp = document.createElement('canvas'); sp.width = sp.height = Math.ceil(s * dpr) + 2;
+        const keep = ctx; ctx = sp.getContext('2d'); ctx.scale(dpr, dpr); cellDraw(0, 0, s, k, 0, 0, 1); ctx = keep;
+        sprites.set(key, sp);
+      }
+      ctx.globalAlpha = alpha; ctx.drawImage(sp, x, y, sp.width / dpr, sp.height / dpr); ctx.globalAlpha = 1;
+      return;
+    }
+    cellDraw(x, y, s, k, icy, wet, alpha);
+  }
+  function cellDraw(x, y, s, k, icy, wet, alpha) {
+    const [a, b, edge] = COL[k];
+    const g = ctx.createLinearGradient(0, y, 0, y + s);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.globalAlpha = alpha;
+    rr(x + 1, y + 1, s - 2, s - 2, s * 0.18); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(1, s * 0.05); ctx.strokeStyle = edge; ctx.stroke();
+    ctx.globalAlpha = alpha * 0.55; ctx.lineWidth = Math.max(1, s * 0.06); ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    if (k === 'l') { ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.16, 0, 7); ctx.stroke(); }
+    else { rr(x + s * 0.32, y + s * 0.32, s * 0.36, s * 0.36, s * 0.06); if (k === 'h') { ctx.fillStyle = 'rgba(60,0,70,0.45)'; ctx.fill(); } ctx.stroke(); }
+    if (wet > 0) { ctx.globalAlpha = alpha * 0.35 * wet; ctx.fillStyle = '#0B1630'; rr(x + 1, y + 1, s - 2, s - 2, s * 0.18); ctx.fill(); ctx.globalAlpha = alpha * 0.8 * wet; ctx.fillStyle = '#E0F2FE'; ctx.beginPath(); ctx.arc(x + s * 0.72, y + s * 0.28, s * 0.07, 0, 7); ctx.fill(); }
+    if (icy > 0) {
+      ctx.globalAlpha = alpha * 0.62 * icy; ctx.fillStyle = '#E0F7FF'; rr(x + 1, y + 1, s - 2, s - 2, s * 0.18); ctx.fill();
+      ctx.globalAlpha = alpha * icy; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, s * 0.06); ctx.stroke();
+      ctx.globalAlpha = alpha * 0.7 * icy; ctx.beginPath(); ctx.moveTo(x + s * 0.2, y + s * 0.62); ctx.lineTo(x + s * 0.62, y + s * 0.2); ctx.moveTo(x + s * 0.42, y + s * 0.8); ctx.lineTo(x + s * 0.8, y + s * 0.42); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // piece centred on the current origin
+  function piece(sh, k, s, icy, wet, alpha) {
+    const cells = SH[sh];
+    const w = Math.max(...cells.map((q) => q[0])) + 1, h = Math.max(...cells.map((q) => q[1])) + 1;
+    for (const [dx, dy] of cells) cell((dx - w / 2) * s, (h / 2 - dy - 1) * s, s, k, icy, wet, alpha);
+  }
+  // ---------- the game's stick figures ----------
+  const INK = 'rgba(226, 232, 240, 0.95)';
+  let K = 1.4, BUBS = [], NOW = 0;
+  function stick(x, y, o, rot = 0) {
+    const ph = o.ph || 0, crouch = o.pose === 'crouch' ? 4 : 0, hipY = -10 + crouch, neckY = hipY - 9;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(K * (o.dir || 1), K);
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (o.pose === 'dangle' || o.pose === 'fall') { const sw = Math.sin(ph) * 4; ctx.moveTo(0, hipY); ctx.lineTo(-3 + sw, 1); ctx.moveTo(0, hipY); ctx.lineTo(3 - sw, 1); }
+    else if (o.pose === 'jump') { ctx.moveTo(0, hipY); ctx.lineTo(-5, hipY + 5); ctx.lineTo(-3, -1); ctx.moveTo(0, hipY); ctx.lineTo(5, hipY + 4); ctx.lineTo(6, -2); }
+    else { ctx.moveTo(0, hipY); ctx.lineTo(-4, 0); ctx.moveTo(0, hipY); ctx.lineTo(4, 0); }
+    ctx.moveTo(0, hipY); ctx.lineTo(0, neckY);
+    if (o.umbrella) { ctx.moveTo(0, neckY + 2); ctx.lineTo(-6, neckY + 6); ctx.moveTo(0, neckY + 2); ctx.lineTo(5, neckY - 2); }
+    else if (o.armsUp || o.pose === 'dangle') { ctx.moveTo(0, neckY + 2); ctx.lineTo(-4, neckY - 7); ctx.moveTo(0, neckY + 2); ctx.lineTo(4, neckY - 7 + (o.pose === 'dangle' ? 0 : Math.sin(ph * 2) * 2)); }
+    else if (o.pose === 'fall') { ctx.moveTo(0, neckY + 2); ctx.lineTo(-7, neckY - 3 + Math.sin(ph * 3) * 3); ctx.moveTo(0, neckY + 2); ctx.lineTo(7, neckY - 3 - Math.sin(ph * 3) * 3); }
+    else { ctx.moveTo(0, neckY + 2); ctx.lineTo(-6, neckY + 6); ctx.moveTo(0, neckY + 2); ctx.lineTo(6, neckY + 6); }
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, neckY - 4, 3.6, 0, 7); ctx.fill();
+    if (o.hat) { ctx.fillStyle = '#D97706'; ctx.fillRect(-6, neckY - 7, 12, 1.8); ctx.fillRect(-3, neckY - 10.5, 6, 3.6); }
+    if (o.umbrella) {
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(5, neckY - 2); ctx.lineTo(5, neckY - 17); ctx.stroke();
+      ctx.fillStyle = o.umbrella; ctx.beginPath(); ctx.arc(5, neckY - 16, 11, Math.PI, 0);
+      for (let i = 0; i < 3; i++) ctx.arc(5 + 11 - (i * 2 + 1) * 11 / 3, neckY - 16, 11 / 3, 0, Math.PI, true);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  // speech bubbles are collected and drawn last, on top of everything
+  const say = (text, x, y, a) => { if (a > 0.02) BUBS.push([text, x, y, a]); };
+  function bubbles() {
+    const fs = Math.round(clamp(13 * K / 1.4, 12, 17));
+    ctx.font = `700 ${fs}px Outfit, system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    for (const [text, x, y, a] of BUBS) {
+      const tw = ctx.measureText(text).width + fs * 1.1, bh = fs * 1.75;
+      const bx = clamp(x - tw / 2, 6, W - tw - 6);
+      ctx.globalAlpha = a; ctx.fillStyle = '#F8FAFC';
+      rr(bx, y - bh - 5, tw, bh, bh / 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(clamp(x, bx + 10, bx + tw - 10) - 5, y - 6); ctx.lineTo(clamp(x, bx + 10, bx + tw - 10), y + 1); ctx.lineTo(clamp(x, bx + 10, bx + tw - 10) + 4, y - 6); ctx.fill();
+      ctx.fillStyle = '#0B0F19'; ctx.fillText(text, bx + fs * 0.55, y - bh / 2 - 5);
+    }
+    ctx.globalAlpha = 1; BUBS = [];
+  }
+  // a brick of n cells with its top middle at (x, y)
+  function brick(x, y, n, k, tilt) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+    for (let i = 0; i < n; i++) cell((i - n / 2) * c * 0.8, 0, c * 0.8, k);
+    ctx.restore();
+  }
+  const fadeIn = (u, a, b) => win(u, a, b, 0.035);
+
+  function cloud(x, y, s, a) {
+    ctx.globalAlpha = a; ctx.fillStyle = '#8F88B8';
+    ctx.beginPath();
+    for (const [dx, dy, r] of [[-1.1, 0.15, 0.55], [-0.45, -0.25, 0.75], [0.35, -0.15, 0.7], [1.05, 0.15, 0.5], [0, 0.25, 0.6]]) { ctx.moveTo(x + dx * s + r * s, y + dy * s); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); }
+    ctx.fill();
+    ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#C9C2EA';
+    ctx.beginPath(); ctx.arc(x - 0.45 * s, y - 0.42 * s, 0.42 * s, 0, 7); ctx.arc(x + 0.35 * s, y - 0.32 * s, 0.38 * s, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // the beam's pose at u: angle, and where its middle is
+  function beamPose(b, u, px, py) {
+    let tq = 0, wob = 0;
+    for (const d of b.drops) {
+      const s = u - d.u;
+      if (s < 0) continue;
+      const f = 1 - Math.exp(-s * 14) * Math.cos(s * 34);
+      tq += d.m * d.cx * f;
+      wob += Math.exp(-s * 10) * Math.sin(s * 40) * 0.025 * d.m * Math.sign(d.cx || 1) * (d.wet ? 1.8 : 1);
+    }
+    let ang = clamp(tq * 0.011, -0.15, 0.15) + wob;
+    let x = px, y = py;
+    if (b.tip) {
+      const t = u - b.tip.u;
+      if (t > 0) {
+        const p = clamp(t / b.tip.dur, 0, 1);
+        ang = lerp(ang, b.tip.dir * 0.62, p * p);
+        const tf = t - b.tip.dur * 0.6;
+        if (tf > 0) { ang += b.tip.dir * tf * 2.6; x += b.tip.dir * W * 0.45 * tf; y += 0.5 * 10 * H * tf * tf; }
+      }
+    }
+    if (b.tower) {
+      // the tower pivots on a beam hidden far below the clouds, so its top sways
+      const a = ang * 0.5 + (reduce ? 0 : Math.sin(NOW * 0.9) * 0.02 + Math.sin(NOW * 0.37) * 0.01), Lt = H * 0.9;
+      return {ang: a, x: x + Math.sin(a) * Lt, y: y + Lt - Math.cos(a) * Lt};
+    }
+    return {ang, x, y};
+  }
+
+  // where one dropped piece is (world coords) and its rotation, or null before it appears
+  function dropPose(b, d, u, pose, py, camY) {
+    const lx = d.cx * c, ly = -pt / 2 - (d.lvl + d.h / 2) * c; // centre, beam-local
+    const toW = (P, lxx, lyy) => ({x: P.x + Math.cos(P.ang) * lxx - Math.sin(P.ang) * lyy, y: P.y + Math.sin(P.ang) * lxx + Math.cos(P.ang) * lyy});
+    if (u < d.u) {
+      const u0 = d.u - d.dur;
+      if (u < u0) return null;
+      const p = (u - u0) / d.dur;
+      const tgt = toW(pose, lx, ly);
+      if (d.follow) {
+        // falls with the camera through the clouds: start just under the top of the screen
+        const cp = clamp((u - d.follow) / (d.u - d.follow), 0, 1);
+        const yStart = camAt(d.follow) * H - H * 0.62;
+        const k = ease(cp);
+        return {x: lerp(W * 0.42, tgt.x, k), y: lerp(yStart, tgt.y, k), r: (1 - k) * 2.2, icy: 1 - sstep(0.6, 1, cp)};
+      }
+      const e = p * p;
+      const drift = d.wind ? W * 0.42 * (1 - p) : 0;
+      return {x: tgt.x - drift, y: lerp(tgt.y - H * 0.75, tgt.y, e), r: (1 - p) * d.spin * 0.4, icy: 0};
+    }
+    // on the beam, possibly sliding off when it tips
+    let slide = 0, off = null;
+    if (b.tip && u > b.tip.u) {
+      const icy = b.freeze ? 1 : 0;
+      const A = (icy ? 11 : 16) * L, delay = icy ? 0.02 * d.lvl : 0.05 + 0.02 * d.lvl;
+      const t = Math.max(0, u - b.tip.u - delay);
+      slide = b.tip.dir * A * t * t;
+      const edge = L + c * 0.4;
+      if (Math.abs(lx + slide) > edge) {
+        const tl = Math.sqrt(Math.max(0, (edge - b.tip.dir * lx) / A));
+        const ul = b.tip.u + delay + tl;
+        const P = beamPose(b, ul, W / 2, py);
+        const s0 = toW(P, b.tip.dir * edge, ly);
+        const v = 2 * A * tl * b.tip.dir;
+        const dt = u - ul;
+        off = {x: s0.x + Math.cos(P.ang) * v * dt * 0.7, y: s0.y + Math.sin(P.ang) * v * dt * 0.7 + 0.5 * 10 * H * dt * dt, r: P.ang + d.spin * dt * 5};
+      }
+    }
+    if (off) return {...off, icy: b.freeze ? 1 : 0, free: true};
+    const p = toW(pose, lx + slide, ly);
+    return {x: p.x, y: p.y, r: pose.ang, icy: 0};
+  }
+
+  function drawPlank(b, pose, sy, u) {
+    ctx.save();
+    ctx.translate(pose.x, sy); ctx.rotate(pose.ang);
+    const g = ctx.createLinearGradient(-L, 0, L, 0);
+    g.addColorStop(0, '#3B82F6'); g.addColorStop(0.55, '#D946EF'); g.addColorStop(1, '#FB923C');
+    ctx.shadowColor = 'rgba(217,70,239,0.7)'; ctx.shadowBlur = 24;
+    rr(-L, -pt / 2, 2 * L, pt, pt * 0.3); ctx.fillStyle = '#17112A'; ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 3; ctx.strokeStyle = g; ctx.stroke();
+    const ice = b.freeze ? sstep(b.freeze[0], b.freeze[1], u) : 0;
+    if (ice) { ctx.globalAlpha = ice * 0.35; ctx.fillStyle = '#DFF6FF'; ctx.fill(); ctx.globalAlpha = 1; }
+    let fs = Math.round(pt * 0.58);
+    ctx.font = `800 ${fs}px Outfit, system-ui, sans-serif`;
+    const tw = ctx.measureText(b.title).width;
+    if (tw > L * 1.8) { fs = Math.floor(fs * (L * 1.8) / tw); ctx.font = `800 ${fs}px Outfit, system-ui, sans-serif`; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(b.title, 0, fs * 0.04);
+    ctx.restore();
+  }
+
+  // a played-looking stack of blocks rising out of the clouds; its top is the landing spot
+  function drawTower(sp) {
+    ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.ang);
+    const offs = [0, 0, 1, 0, -1, 0, 0, 1, 1, 0, -1, -1, 0, 1, 0, 0, -1, 0, 1, 0];
+    for (let r = 0; r < 20; r++) {
+      const y = -pt / 2 + r * c;
+      if (y > H * 0.6) break;
+      const o = offs[r], wide = r % 3 === 1 ? 5 : 6;
+      for (let i = 0; i < wide; i++) cell((i - 3 + o + (wide === 5 ? 0.5 : 0)) * c, y, c, 'lmh'[(r * 5 + i * 2 + (i >> 1)) % 3]);
+    }
+    ctx.restore();
+  }
+  function drawStand(b, px, sy) {
+    const br = c * 0.5;
+    const by = sy + pt / 2 + br - 2;
+    if (b.tower) {
+      // a tall column of blocks under the ball: we are high up
+      const s = c, cols = 3;
+      for (let r = 0; r < 40; r++) {
+        const y = by + br + r * s - 2;
+        if (y > H + s) break;
+        for (let i = 0; i < cols; i++) cell(px + (i - cols / 2) * s, y, s, 'lmh'[(r * 2 + i) % 3], 0, 0, 0.95);
+      }
+    } else {
+      const top = by + br - 3, hgt = c * 1.6, tw = c * 1.3, bw = c * 3.4;
+      ctx.beginPath(); ctx.moveTo(px - tw / 2, top); ctx.lineTo(px + tw / 2, top); ctx.lineTo(px + bw / 2, top + hgt); ctx.lineTo(px - bw / 2, top + hgt); ctx.closePath();
+      const g = ctx.createLinearGradient(0, top, 0, top + hgt); g.addColorStop(0, '#1E2B47'); g.addColorStop(1, '#101626');
+      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(103,232,249,0.55)'; ctx.stroke();
+      ctx.fillStyle = 'rgba(103,232,249,0.25)'; ctx.fillRect(px - bw * 0.7, top + hgt, bw * 1.4, 2);
+    }
+    const g = ctx.createRadialGradient(px - br * 0.3, by - br * 0.35, br * 0.1, px, by, br);
+    g.addColorStop(0, '#9AE6F5'); g.addColorStop(0.35, '#2DA8C8'); g.addColorStop(1, '#0B3B52');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, by, br, 0, 7); ctx.fill();
+  }
+
+  function drawChips(pose, sy, u, b) {
+    let l = 0, r = 0;
+    for (const d of b.drops) if (u >= d.u) { const w = d.m * Math.abs(d.cx); if (d.cx < 0) l += w; else r += w; }
+    if (l + r === 0) { l = r = 1; }
+    const lp = Math.round((l / (l + r)) * 100), rp = 100 - lp;
+    const fade = b.tip ? 1 - sstep(b.tip.u, b.tip.u + 0.12, u) : 1;
+    if (fade <= 0) return;
+    ctx.save(); ctx.globalAlpha = fade;
+    ctx.translate(pose.x, sy); ctx.rotate(pose.ang);
+    ctx.font = `600 ${Math.round(c * 0.5)}px Tektur, ui-monospace, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [x, v] of [[-L + c * 1.2, lp], [L - c * 1.2, rp]]) {
+      const hot = v >= 60;
+      rr(x - c * 0.95, pt / 2 + c * 0.35, c * 1.9, c * 0.85, c * 0.42); ctx.fillStyle = 'rgba(15,12,26,0.85)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = hot ? 'rgba(251,113,133,0.8)' : 'rgba(255,255,255,0.15)'; ctx.stroke();
+      ctx.fillStyle = hot ? '#FB7185' : '#E2E8F0'; ctx.fillText(v + '%', x, pt / 2 + c * 0.79);
+    }
+    ctx.restore();
+  }
+
+  function weather(u, t, camY) {
+    // only around the weather beam
+    const near = 1 - sstep(0.6, 1.1, Math.abs(camY / H - 3));
+    if (near <= 0) return;
+    const iw = win(u, 5.95, 6.7) * near, ir = win(u, 6.72, 7.42) * near, is = win(u, 7.42, 8.7) * near;
+    ctx.lineCap = 'round';
+    if (iw > 0.01) {
+      ctx.strokeStyle = '#C7D2FE';
+      for (let i = 0; i < 26; i++) {
+        const q = WX[i], len = 60 + q.z * 120;
+        const x = ((q.x * (W + 400) + t * (500 + q.z * 600)) % (W + 400)) - 200, y = q.y * H;
+        ctx.globalAlpha = iw * (0.15 + q.z * 0.3); ctx.lineWidth = 1 + q.z * 1.5;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + len * 0.5, y - 6, x + len, y); ctx.stroke();
+      }
+    }
+    if (ir > 0.01) {
+      ctx.strokeStyle = '#93C5FD';
+      for (const q of WX) {
+        const y = ((q.y * (H + 100) + t * (900 + q.z * 500)) % (H + 100)) - 50, x = q.x * W - y * 0.12;
+        ctx.globalAlpha = ir * (0.25 + q.z * 0.4); ctx.lineWidth = 1 + q.z;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14 + q.z * 12); ctx.stroke();
+      }
+    }
+    if (is > 0.01) {
+      ctx.fillStyle = '#FFFFFF';
+      for (const q of WX) {
+        const y = ((q.y * (H + 40) + t * (40 + q.z * 70)) % (H + 40)) - 20, x = q.x * W + Math.sin(t * 1.2 + q.z * 9) * 14;
+        ctx.globalAlpha = is * (0.4 + q.z * 0.5);
+        ctx.beginPath(); ctx.arc(x, y, 1 + q.z * 2.4, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(u, t) {
+    NOW = t;
+    const camY = camAt(u) * H; // world y at the middle of the screen
+    const depth = camY / H;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // sky: night above, deep blue with a warm horizon once we are above the clouds
+    const sky = sstep(3.2, 5.6, depth);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `rgb(${lerp(11, 12, sky)},${lerp(9, 20, sky)},${lerp(18, 52, sky)})`);
+    g.addColorStop(1, `rgb(${lerp(22, 60, sky)},${lerp(14, 52, sky)},${lerp(42, 110, sky)})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // glows
+    const glow = (x, y, r, col, a) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col.replace('A', a)); q.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = q; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    glow(W * 0.78, H * (0.3 - depth * 0.05 % 0.3), Math.max(W, H) * 0.55, 'rgba(217,70,239,A)', 0.18 * (1 - sky));
+    glow(W * 0.15, H * 0.85, Math.max(W, H) * 0.5, 'rgba(103,232,249,A)', 0.09);
+    if (sky > 0) { glow(W * 0.5, H * 1.15, Math.max(W, H) * 0.9, 'rgba(251,146,60,A)', 0.35 * sky); }
+    // stars
+    for (const s of SKY) {
+      const y = (((s.y * H * 1.4 - camY * 0.05) % (H * 1.4)) + H * 1.4) % (H * 1.4) - H * 0.2;
+      ctx.globalAlpha = 0.25 + 0.35 * Math.sin(t * 1.5 + s.tw) ** 2; ctx.fillStyle = '#fff';
+      ctx.fillRect(s.x * W, y, s.r, s.r);
+    }
+    ctx.globalAlpha = 1;
+
+    // ambient falling blocks: they only start once you scroll
+    const amb = sstep(0.05, 0.9, u);
+    if (amb > 0) {
+      for (const b of AMB) {
+        if (u < b.on * 0.9) continue;
+        const range = H + 240;
+        const y = (((b.y * range + u * b.sp * H * 1.2 - camY * 0.35) % range) + range) % range - 120;
+        ctx.save(); ctx.translate(b.x * W, y); ctx.rotate(b.r + u * b.vr);
+        piece(b.sh, b.k, c * 0.55 * b.s, 0, 0, 0.16 * amb * sstep(b.on * 0.9, b.on * 0.9 + 0.3, u));
+        ctx.restore();
+      }
+    }
+
+    // bright blocks raining around "Stack it. Tilt it."
+    const ri = win(u, 0.7, 2.9, 0.25);
+    if (ri > 0.01) {
+      const wide = W > 760;
+      for (const b of RAIN) {
+        const range = H + 300;
+        const y = (((b.y * range + u * b.sp * H * 0.9) % range) + range) % range - 150 - (camY - H);
+        let x = b.x * W;
+        if (wide) x = b.side < 0.5 ? lerp(W * 0.04, W * 0.27, b.x) : lerp(W * 0.73, W * 0.96, b.x);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(b.r + u * b.vr);
+        piece(b.sh, b.k, c * 0.9, 0, 0, ri * (wide ? 0.95 : 0.6));
+        ctx.restore();
+      }
+    }
+
+    // a cowboy rides a brick down past the logo
+    if (u > 0.08 && u < 1.6) {
+      const y = -0.72 * H + (u - 0.08) * 1.55 * H - camY + H / 2, x = W * 0.84 + Math.sin(u * 9) * 6;
+      if (y > -60 && y < H + 60) {
+        brick(x, y, 3, 'm', Math.sin(u * 14) * 0.12);
+        stick(x, y + 1, {pose: 'crouch', armsUp: true, hat: true, ph: t * 4});
+        say('Yeehaw!', x, y - 30 * K, fadeIn(u, 0.2, 0.95));
+      }
+    }
+    // two people ride bricks down the sides, pelting each other
+    {
+      const tt = (u - 1.0) * 4.6;
+      if (tt > 0 && tt < 9.5) {
+        const pos = (side, q) => ({x: side === 0 ? Math.max(32 * K, W * 0.09) : Math.min(W - 32 * K, W * 0.91), y: H - 0.66 * H + (side === 0 ? 0 : -26 * K) + q * 0.13 * H - camY + H / 2});
+        const throws = [[0.9, 0, false], [1.6, 1, true], [2.4, 0, true], [3.0, 1, false], [3.5, 1, true], [4.3, 0, true], [4.8, 0, false], [5.5, 1, true], [6.2, 0, true]];
+        const hitAgo = [99, 99], tiny = ['l', 'm', 'h'];
+        throws.forEach(([ts, side, hit], i) => {
+          const k = (tt - ts) / 0.75, tgt = 1 - side;
+          if (hit && tt >= ts + 0.75) hitAgo[tgt] = Math.min(hitAgo[tgt], tt - ts - 0.75);
+          if (k < 0 || k > (hit ? 1 : 1.6)) return;
+          const a = pos(side, ts), bq = pos(tgt, ts + 0.75);
+          const by = bq.y - 14 * K + (hit ? 0 : -34 * K);
+          const x = a.x + (bq.x - a.x) * k, y = a.y - 16 * K + (by - (a.y - 16 * K)) * k - 70 * K * 4 * k * (1 - k) + (k > 1 ? (k - 1) * (k - 1) * 260 * K : 0);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(tt * 9 + i);
+          cell(-c * 0.2, -c * 0.2, c * 0.4, tiny[i % 3], 0, 0, k > 1 ? Math.max(0, 1 - (k - 1) * 1.6) : 1);
+          ctx.restore();
+        });
+        for (const side of [0, 1]) {
+          const p = pos(side, tt), ouch = hitAgo[side] < 0.4;
+          const throwing = throws.some(([ts, sd]) => sd === side && tt >= ts - 0.25 && tt < ts + 0.1);
+          const lean = ouch ? (side === 0 ? -0.6 : 0.6) * (0.4 - hitAgo[side]) : 0;
+          brick(p.x, p.y, 2, side === 0 ? 'l' : 'h', Math.sin(tt * 3 + side) * 0.1 + lean);
+          stick(p.x, p.y + 1, {pose: ouch ? 'fall' : 'crouch', armsUp: throwing, ph: tt * 6, dir: side === 0 ? 1 : -1});
+          if (ouch && hitAgo[side] < 0.12) {
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+            for (let j = 0; j < 6; j++) { const an = (j / 6) * Math.PI * 2; ctx.beginPath(); ctx.arc(p.x + Math.cos(an) * 11 * K, p.y - 18 * K + Math.sin(an) * 11 * K, 1.8 * K, 0, 7); ctx.fill(); }
+          }
+        }
+        const L0 = pos(0, tt), L1 = pos(1, tt), b0 = L0.y - 30 * K, b1 = L1.y - 30 * K;
+        for (const [sd, txt, a, b2] of [[0, 'Take that!', 0.6, 1.8], [1, 'Ha!', 1.4, 2.3], [0, 'Hey!', 2.4, 3.1], [0, 'Missed me!', 3.6, 4.3], [0, 'Bullseye!', 5.0, 5.8], [1, 'Oof!', 5.1, 5.8], [0, 'Ow!', 6.3, 6.9], [0, 'Truce?', 7.1, 8.2], [1, 'Never!', 7.6, 8.5]])
+          say(txt, sd ? L1.x : L0.x, sd ? b1 : b0, win(tt, a, b2, 0.12));
+      }
+    }
+    // the wind carries someone off on a balloon
+    {
+      const tb = (u - 5.85) / 1.0;
+      if (tb > 0 && tb < 1) {
+        const x = lerp(-0.12 * W, 1.12 * W, tb), y = 3 * H - 0.02 * H + Math.sin(tb * 9) * 10 * K - camY + H / 2;
+        ctx.save(); ctx.translate(x, y); ctx.scale(K, K); ctx.rotate(0.25);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -27); ctx.quadraticCurveTo(4, -40, 2, -52); ctx.stroke();
+        ctx.fillStyle = '#F43F5E'; ctx.beginPath(); ctx.ellipse(2, -64, 11, 13, 0.1, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-2, -69, 3, 4, 0.3, 0, 7); ctx.fill();
+        ctx.restore();
+        stick(x, y, {pose: 'dangle', ph: t * 3}, 0.25);
+        say('Wheee!', x, y - 82 * K, win(tb, 0.08, 0.42, 0.05));
+        say('...a little help?', x, y - 82 * K, win(tb, 0.5, 0.92, 0.05));
+      }
+    }
+
+    // far clouds (behind)
+    const drawClouds = (front) => {
+      for (const q of CLOUDS) {
+        if ((q.pf > 1) !== front) continue;
+        const y = H / 2 + (q.wy * H - camY) * q.pf;
+        if (y < -200 || y > H + 200) continue;
+        cloud(q.x * W, y, c * 2.4 * q.s * q.pf, q.pf > 1 ? 0.55 : 0.32);
+      }
+    };
+    drawClouds(false);
+
+    weather(u, t, camY);
+
+    // beams
+    for (const b of BEAMS) {
+      const wy = b.at * H, sy0 = wy - camY + H / 2; // the scene's screen top is sy0 - H/2
+      if (sy0 < -H * 1.4 || sy0 > H * 2.6) {
+        // still draw falling pieces of this scene if they are on screen
+      }
+      const py = wy + H * (b.tower ? 0.1 : 0.16); // beam middle (world)
+      const pose = beamPose(b, u, W / 2, py);
+      const sy = (y) => y - camY + H / 2;
+      if (Math.abs(sy(py)) < H * 2.5) {
+        if (!b.tower) drawStand(b, W / 2, sy(py));
+      }
+      const sp = {x: pose.x, y: sy(pose.y), ang: pose.ang};
+      if (sp.y > -H && sp.y < H * 2) {
+        // pieces sitting on the beam go first, then the plank on top of their bottoms? no: plank below pieces
+        if (b.tower) drawTower(sp); else drawPlank(b, sp, sp.y, u);
+        if (b.chips) drawChips(sp, sp.y, u, b);
+      }
+      for (const d of b.drops) {
+        const q = dropPose(b, d, u, pose, py, camY);
+        if (!q) continue;
+        const y = sy(q.y);
+        if (y < -c * 4 || y > H + c * 4) continue;
+        const ice = Math.max(q.icy, b.freeze ? sstep(b.freeze[0], b.freeze[1], u) : 0, d.follow ? q.icy : 0);
+        const wet = d.wet ? 1 - (b.freeze ? sstep(b.freeze[0], b.freeze[1], u) : 0) : 0;
+        ctx.save(); ctx.translate(q.x, y); ctx.rotate(q.r);
+        piece(d.s, d.k, c, ice, wet, 1);
+        ctx.restore();
+        if (d.rider) {
+          const rd = d.rider, cells = SH[d.s];
+          const top = Math.max(...cells.filter((q2) => q2[0] === rd.dx).map((q2) => q2[1]));
+          const fx = (rd.dx + 0.5 - d.w / 2) * c, fy = (d.h / 2 - top - 1) * c;
+          const air = u < d.u, tipping = b.tip && u > b.tip.u;
+          const up = rd.up && u > rd.up[0] && u < rd.up[1];
+          let pose = 'stand';
+          if (q.free || (air && d.follow)) pose = 'fall';
+          else if (air) pose = 'crouch';
+          else if (tipping) pose = up ? 'stand' : 'crouch';
+          const cs = Math.cos(q.r), sn = Math.sin(q.r);
+          stick(q.x + cs * fx - sn * fy, y + sn * fx + cs * fy, {pose, ph: t * 7 + u * 20, armsUp: up, umbrella: rd.umbrella ? '#F43F5E' : 0}, q.r);
+          const hx = q.x + cs * fx - sn * (fy - 30 * K), hy = y + sn * fx + cs * (fy - 30 * K);
+          for (const [txt, a, bb] of rd.say) say(txt, hx, hy, fadeIn(u, a, bb));
+        }
+      }
+    }
+
+    // cloud sea under the high tower, and near clouds rushing past
+    if (depth > 4.6) {
+      const base = 6 * H - camY + H / 2 + H * 0.42, cs = Math.min(c * 1.9, H * 0.07);
+      const n = Math.ceil(W / (cs * 2.2)) + 2;
+      for (let i = 0; i < n; i++) cloud((i - 0.5) * cs * 2.2, base + Math.sin(i * 2.3) * cs * 0.35, cs * (1 + (i % 3) * 0.18), 1);
+      const sea = ctx.createLinearGradient(0, base, 0, base + H * 0.2);
+      sea.addColorStop(0, '#8F88B8'); sea.addColorStop(1, '#6E6699');
+      ctx.fillStyle = sea; ctx.fillRect(0, base + cs * 0.3, W, H);
+    }
+    drawClouds(true);
+    bubbles();
+  }
+
+  // ---------- DOM layers ----------
+  function layers2(u) {
+    const camY = camAt(u) * H;
+    for (const L2 of layers) {
+      const off = L2.at * H - camY;
+      const vis = Math.abs(off) < H * 1.05;
+      L2.el.style.visibility = vis ? 'visible' : 'hidden';
+      if (vis) L2.el.style.transform = `translate3d(0, ${off.toFixed(1)}px, 0)`;
+    }
+    // hero logo rocks gently, and leans as you start to scroll
+    const t = performance.now() / 1000;
+    const rock = reduce ? 0 : Math.sin(t * 1.4) * 2.2 + Math.sin(t * 0.6) * 0.8;
+    logoTilt.style.transform = `rotate(${(rock + u * 14).toFixed(2)}deg)`;
+    // stack it / tilt it / don't let it fall
+    const show = [sstep(1.0, 1.35, u), sstep(1.4, 1.7, u), sstep(1.8, 2.1, u)];
+    words.forEach((el, i) => {
+      const a = show[i];
+      const rot = i === 1 ? -6 * a : 0;
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = `translateY(${((1 - a) * 40).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${(0.9 + 0.1 * a).toFixed(3)})`;
+    });
+    // weather lines
+    const wx = [win(u, 5.9, 6.72, 0.08), win(u, 6.72, 7.42, 0.08), win(u, 7.42, 9, 0.08)];
+    wxEls.forEach((el, i) => { el.style.opacity = wx[i].toFixed(3); el.style.transform = `translateY(${((1 - wx[i]) * 14).toFixed(1)}px)`; });
+    bar.classList.toggle('on', u > 0.7 || window.scrollY > story.offsetHeight - H);
+  }
+
+  // ---------- scene cards: a horizontal track pinned while you scroll ----------
+  const sc = document.getElementById('scenes');
+  const track = document.getElementById('track');
+  const prog = document.getElementById('prog');
+  const cards = [...track.children];
+  let trackSpan = 0;
+  function layoutCards() {
+    track.style.transform = 'none';
+    const first = cards[0].getBoundingClientRect(), last = cards[cards.length - 1].getBoundingClientRect();
+    trackSpan = Math.max(0, last.right - first.left - first.width);
+    sc.style.height = Math.round(H + trackSpan * 0.9 + H * 0.3) + 'px';
+  }
+  function cardsFrame() {
+    const r = sc.getBoundingClientRect();
+    const total = sc.offsetHeight - H;
+    const p = clamp(-r.top / Math.max(1, total * 0.92), 0, 1);
+    const firstW = cards[0].offsetWidth;
+    track.style.transform = `translate3d(${(-firstW / 2 - p * trackSpan).toFixed(1)}px,0,0)`;
+    prog.style.transform = `scaleX(${p.toFixed(4)})`;
+    const mid = W / 2;
+    for (const el of cards) {
+      const b = el.getBoundingClientRect();
+      const d = clamp((b.left + b.width / 2 - mid) / (W * 0.6), -1.2, 1.2);
+      el.style.setProperty('--rot', (d * 3).toFixed(2) + 'deg');
+      el.style.zIndex = String(100 - Math.round(Math.abs(d) * 50));
+      el.style.setProperty('--lift', (Math.abs(d) * Math.abs(d) * 30).toFixed(1) + 'px');
+      el.style.setProperty('--sc', (1 - Math.min(0.12, Math.abs(d) * 0.1)).toFixed(3));
+    }
+  }
+  for (const el of cards) {
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const b = el.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      el.style.setProperty('--ry', ((x - 0.5) * 16).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', ((0.5 - y) * 12).toFixed(2) + 'deg');
+      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  }
+
+  // ---------- reveal on scroll ----------
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, {threshold: 0.15});
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  // ---------- loop ----------
+  let uS = 0, last = performance.now();
+  const target = () => clamp((window.scrollY - story.offsetTop) / H, 0, U_END);
+  window.__tr = {set: (u) => { uS = u; }, frame: () => { frame(uS, performance.now() / 1000); layers2(uS); cardsFrame(); }, get u() { return uS; }};
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const uT = target();
+    const k = reduce ? 1 : 1 - Math.exp(-dt * 9);
+    uS += (uT - uS) * k;
+    if (Math.abs(uT - uS) < 0.0005) uS = uT;
+    const storyVisible = window.scrollY < story.offsetTop + story.offsetHeight;
+    if (!window.__frozen) {
+      if (storyVisible) { frame(uS, now / 1000); layers2(uS); }
+      cardsFrame();
+    }
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', () => { size(); });
+  size();
+  uS = target();
+  fontsReady.then(() => requestAnimationFrame(loop));
+})();
+</script>
+</body>
+</html>
