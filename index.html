@@ -67,6 +67,11 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance;
 .logo .rise { position: absolute; left: 0; bottom: 0; width: 100%; }
 .hero .lede { max-width: 34ch; margin: 18px 0 26px; font-size: clamp(17px, 2.2vw, 20px); color: #CFC8E3; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; align-items: center; }
+@media (max-height: 860px) {
+  .hero { padding: 40px 20px 120px; }
+  .logo { width: min(520px, 86vw, 58vh); }
+  .hero .lede { margin: 12px 0 18px; font-size: clamp(15px, 2.3vh, 19px); }
+}
 .badge { display: inline-block; line-height: 0; border-radius: 10px; }
 .badge img { height: 56px; width: auto; }
 .ghost { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; background: rgba(20, 17, 31, 0.6); }
@@ -224,7 +229,7 @@ footer .badge img { height: 44px; }
       <article class="card"><img src="assets/scene-mountain-valley.jpg" alt="Mountain valley scene" loading="lazy"><div class="meta"><h3>Mountain valley</h3><p>A cabin family, deer and a moose, and snowball fights when it snows</p></div></article>
       <article class="card"><img src="assets/scene-desert-canyon.jpg" alt="Desert canyon scene" loading="lazy"><div class="meta"><h3>Desert canyon</h3><p>Cowboys round a campfire, tumbleweeds and a ranch at sunset</p></div></article>
       <article class="card"><img src="assets/scene-blossom-garden.jpg" alt="Blossom garden scene" loading="lazy"><div class="meta"><h3>Blossom garden</h3><p>Cherry trees, a koi pond and petals on the wind</p></div></article>
-      <article class="card"><img src="assets/scene-polar-ice.jpg" alt="Polar ice scene" loading="lazy"><div class="meta"><h3>Polar ice</h3><p>Belly-sliding penguins, a polar bear and the northern lights</p></div></article>
+      <article class="card"><img src="assets/scene-polar-ice.jpg" alt="Polar ice scene" loading="lazy"><div class="meta"><h3>Polar ice</h3><p>Penguins sliding on their bellies, a polar bear and the northern lights</p></div></article>
       <article class="card"><img src="assets/scene-city-park.jpg" alt="City park scene" loading="lazy"><div class="meta"><h3>City park</h3><p>A picnic, a frisbee game and dogs chasing it</p></div></article>
       <article class="card"><img src="assets/scene-city-night.jpg" alt="City night scene" loading="lazy"><div class="meta"><h3>City night</h3><p>A rooftop party, a food truck and little scenes in every window</p></div></article>
       <article class="card"><img src="assets/scene-farm.jpg" alt="Farm scene" loading="lazy"><div class="meta"><h3>Farm</h3><p>A red barn, chickens, ducks and a flapping scarecrow</p></div></article>
@@ -259,7 +264,7 @@ footer .badge img { height: 44px; }
         <h3>Short description</h3>
         <p>Stack falling blocks on a tilting beam. Beat the wind, rain and snow. Don't tip!</p>
         <h3>About the game</h3>
-        <p>Tilt Rise is a calm-but-tense balancing puzzle. Blocks fall onto a beam that pivots in the middle, and every block shifts the balance. Players place light, medium and heavy pieces with care while wind, rain and snow change how they behave, and the tower gets harder to hold up the higher it climbs. Each of the nine launch scenes reacts to the weather and hides small funny moments in the background, and seasonal events like Halloween Hollow, the Harvest Table and Winter Village add limited-time goals.</p>
+        <p>Tilt Rise is a balancing puzzle that's easy to learn and hard to put down. Blocks fall onto a beam that pivots in the middle, and every block shifts the balance. Players place light, medium and heavy pieces with care while wind, rain and snow change how they behave, and the tower gets harder to hold up the higher it climbs. Each of the nine launch scenes reacts to the weather and hides small funny moments in the background, and seasonal events like Halloween Hollow, the Harvest Table and Winter Village add goals for a limited time.</p>
         <h3>Features</h3>
         <ul>
           <li>Real physics: towers lean, slide and topple</li>
@@ -975,7 +980,11 @@ footer .badge img { height: 44px; }
     let squash = 0;
     if (cue.mode === 'enter' || cue.mode === 'bounce' || cue.mode === 'wheee') {
       const sr = stage.getBoundingClientRect(), r = cueIcon.getBoundingClientRect();
-      const cx = r.left - sr.left + r.width / 2, iconTop = r.top - sr.top, ground = r.bottom - sr.top;
+      const ctaBottom = ctaEl.getBoundingClientRect().bottom - sr.top;
+      // no room on top of the mouse (short screens): stand on the ground beside it instead
+      const beside = r.top - sr.top - ctaBottom < 34 * K + 8;
+      const cx = r.left - sr.left + r.width / 2 + (beside ? r.width / 2 + 16 * K : 0);
+      const iconTop = beside ? r.bottom - sr.top : r.top - sr.top, ground = r.bottom - sr.top;
       const e = t - cue.t0;
       let x = cx, y = iconTop, pose = 'stand', arms = false, rot = 0, line = '', a = 1, dir = -1;
       if (cue.mode === 'enter') {
