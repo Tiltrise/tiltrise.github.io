@@ -171,7 +171,7 @@ footer .badge img { height: 44px; }
         <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="190" height="56"></a>
         <a class="ghost" href="#press">Press kit</a>
       </div>
-      <div class="cue" aria-hidden="true"><i></i>Scroll</div>
+      <div class="cue" aria-hidden="true"><i id="cueIcon"></i>Scroll</div>
     </div>
 
     <div class="layer words" data-scene="1">
@@ -208,6 +208,7 @@ footer .badge img { height: 44px; }
         <p>Classic gets harder the higher you go. Up in the sky, pieces fall faster and only <b style="color: var(--magenta)">heavy</b> blocks are left.</p>
       </div>
     </div>
+    <canvas id="fxTop" aria-hidden="true" style="pointer-events: none"></canvas>
   </div>
 </section>
 
@@ -219,16 +220,16 @@ footer .badge img { height: 44px; }
       <p>Each world reacts to the weather and to your tower, and hides small funny moments to spot.</p>
     </header>
     <div class="track" id="track">
-      <article class="card"><img src="assets/scene-neon-nights.jpg" alt="Neon Nights scene" loading="lazy"><div class="meta"><h3>Neon Nights</h3><p>Hotels, palm trees and a beach party at night</p></div></article>
-      <article class="card"><img src="assets/scene-mountain-valley.jpg" alt="Mountain valley scene" loading="lazy"><div class="meta"><h3>Mountain valley</h3><p>Cherry blossoms, deer and holiday lights in the snow</p></div></article>
-      <article class="card"><img src="assets/scene-desert-canyon.jpg" alt="Desert canyon scene" loading="lazy"><div class="meta"><h3>Desert canyon</h3><p>Tumbleweeds and a sunset over the mesas</p></div></article>
-      <article class="card"><img src="assets/scene-blossom-garden.jpg" alt="Blossom garden scene" loading="lazy"><div class="meta"><h3>Blossom garden</h3><p>Koi ponds and petals on the wind</p></div></article>
-      <article class="card"><img src="assets/scene-polar-ice.jpg" alt="Polar ice scene" loading="lazy"><div class="meta"><h3>Polar ice</h3><p>Penguins, sled dogs and the northern lights</p></div></article>
-      <article class="card"><img src="assets/scene-city-park.jpg" alt="City park scene" loading="lazy"><div class="meta"><h3>City park</h3><p>Picnics, frisbees and pigeons</p></div></article>
-      <article class="card"><img src="assets/scene-city-night.jpg" alt="City night scene" loading="lazy"><div class="meta"><h3>City night</h3><p>Rooftops and lit windows</p></div></article>
-      <article class="card"><img src="assets/scene-farm.jpg" alt="Farm scene" loading="lazy"><div class="meta"><h3>Farm</h3><p>Barns, cows and a pig that loves mud</p></div></article>
-      <article class="card"><img src="assets/scene-moon-base.jpg" alt="Moon base scene" loading="lazy"><div class="meta"><h3>Moon base</h3><p>Low-gravity neighbours and a curious UFO</p></div></article>
-      <article class="card event"><img src="assets/scene-winter-village.jpg" alt="Winter Village event scene" loading="lazy"><div class="meta"><em>Seasonal event</em><h3>Winter Village</h3><p>Holiday scenes like this visit for a few weeks each year, with their own goals</p></div></article>
+      <article class="card"><img src="assets/scene-neon-nights.jpg" alt="Neon Nights scene" loading="lazy"><div class="meta"><h3>Neon Nights</h3><p>Neon hotels, roller skaters and a dance party on an 80s beach strip</p></div></article>
+      <article class="card"><img src="assets/scene-mountain-valley.jpg" alt="Mountain valley scene" loading="lazy"><div class="meta"><h3>Mountain valley</h3><p>A cabin family, deer and a moose, and snowball fights when it snows</p></div></article>
+      <article class="card"><img src="assets/scene-desert-canyon.jpg" alt="Desert canyon scene" loading="lazy"><div class="meta"><h3>Desert canyon</h3><p>Cowboys round a campfire, tumbleweeds and a ranch at sunset</p></div></article>
+      <article class="card"><img src="assets/scene-blossom-garden.jpg" alt="Blossom garden scene" loading="lazy"><div class="meta"><h3>Blossom garden</h3><p>Cherry trees, a koi pond and petals on the wind</p></div></article>
+      <article class="card"><img src="assets/scene-polar-ice.jpg" alt="Polar ice scene" loading="lazy"><div class="meta"><h3>Polar ice</h3><p>Belly-sliding penguins, a polar bear and the northern lights</p></div></article>
+      <article class="card"><img src="assets/scene-city-park.jpg" alt="City park scene" loading="lazy"><div class="meta"><h3>City park</h3><p>A picnic, a frisbee game and dogs chasing it</p></div></article>
+      <article class="card"><img src="assets/scene-city-night.jpg" alt="City night scene" loading="lazy"><div class="meta"><h3>City night</h3><p>A rooftop party, a food truck and little scenes in every window</p></div></article>
+      <article class="card"><img src="assets/scene-farm.jpg" alt="Farm scene" loading="lazy"><div class="meta"><h3>Farm</h3><p>A red barn, chickens, ducks and a flapping scarecrow</p></div></article>
+      <article class="card"><img src="assets/scene-moon-base.jpg" alt="Moon base scene" loading="lazy"><div class="meta"><h3>Moon base</h3><p>An astronaut bouncing in low gravity, a rover and meteor showers</p></div></article>
+      <article class="card event"><img src="assets/scene-winter-village.jpg" alt="Winter Village event scene" loading="lazy"><div class="meta"><em>Seasonal event</em><h3>Winter Village</h3><p>A snowy Christmas market. Holiday events visit for a few weeks each year, with their own goals</p></div></article>
     </div>
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
   </div>
@@ -302,6 +303,10 @@ footer .badge img { height: 44px; }
   const wxEls = [...stage.querySelectorAll('[data-wx]')];
   const words = stage.querySelectorAll('.words span');
   const bar = document.getElementById('bar');
+  const top = document.getElementById('fxTop');
+  const tctx = top.getContext('2d');
+  const cueIcon = document.getElementById('cueIcon');
+  const ctaEl = stage.querySelector('.hero .cta');
 
   // ---------- helpers ----------
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -374,6 +379,7 @@ footer .badge img { height: 44px; }
     if (!widthChanged && Math.abs(h - H) < 120 && W) return; // ignore mobile toolbar wobble
     W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    top.width = cv.width; top.height = cv.height;
     c = Math.round(clamp(Math.min(W / 15, H / 22), 22, 44));
     K = clamp(c / 19, 1.25, 2.1);
     L = Math.min(W * 0.44, c * 8.6);
@@ -437,20 +443,32 @@ footer .badge img { height: 44px; }
   const INK = 'rgba(226, 232, 240, 0.95)';
   let K = 1.4, BUBS = [], NOW = 0;
   function stick(x, y, o, rot = 0) {
-    const ph = o.ph || 0, crouch = o.pose === 'crouch' ? 4 : 0, hipY = -10 + crouch, neckY = hipY - 9;
+    const ph = o.ph || 0, crouch = o.pose === 'crouch' ? 4 : o.pose === 'sit' ? 5 : 0, hipY = -10 + crouch, neckY = hipY - 9;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(K * (o.dir || 1), K);
     ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     if (o.pose === 'dangle' || o.pose === 'fall') { const sw = Math.sin(ph) * 4; ctx.moveTo(0, hipY); ctx.lineTo(-3 + sw, 1); ctx.moveTo(0, hipY); ctx.lineTo(3 - sw, 1); }
     else if (o.pose === 'jump') { ctx.moveTo(0, hipY); ctx.lineTo(-5, hipY + 5); ctx.lineTo(-3, -1); ctx.moveTo(0, hipY); ctx.lineTo(5, hipY + 4); ctx.lineTo(6, -2); }
-    else { ctx.moveTo(0, hipY); ctx.lineTo(-4, 0); ctx.moveTo(0, hipY); ctx.lineTo(4, 0); }
+    else if (o.pose === 'sit') { const sw = Math.sin(ph * 0.8) * 1.5; ctx.moveTo(0, hipY); ctx.lineTo(-6, hipY); ctx.lineTo(-7 + sw, hipY + 6); ctx.moveTo(0, hipY); ctx.lineTo(-5, hipY + 1); ctx.lineTo(-5 - sw, hipY + 6); }
+    else { ctx.moveTo(0, hipY); ctx.lineTo(-4, 0); ctx.moveTo(0, hipY); ctx.lineTo(4, -(o.tap || 0) * 3); }
     ctx.moveTo(0, hipY); ctx.lineTo(0, neckY);
-    if (o.umbrella) { ctx.moveTo(0, neckY + 2); ctx.lineTo(-6, neckY + 6); ctx.moveTo(0, neckY + 2); ctx.lineTo(5, neckY - 2); }
-    else if (o.armsUp || o.pose === 'dangle') { ctx.moveTo(0, neckY + 2); ctx.lineTo(-4, neckY - 7); ctx.moveTo(0, neckY + 2); ctx.lineTo(4, neckY - 7 + (o.pose === 'dangle' ? 0 : Math.sin(ph * 2) * 2)); }
-    else if (o.pose === 'fall') { ctx.moveTo(0, neckY + 2); ctx.lineTo(-7, neckY - 3 + Math.sin(ph * 3) * 3); ctx.moveTo(0, neckY + 2); ctx.lineTo(7, neckY - 3 - Math.sin(ph * 3) * 3); }
-    else { ctx.moveTo(0, neckY + 2); ctx.lineTo(-6, neckY + 6); ctx.moveTo(0, neckY + 2); ctx.lineTo(6, neckY + 6); }
+    // arms: each from its own shoulder, with elbows, so raised arms go around the head
+    const sh = neckY + 2.5, Ls = -2.4, Rs = 2.4;
+    const arm = (x0, pts) => { ctx.moveTo(x0, sh); for (const [px, py] of pts) ctx.lineTo(px, py); };
+    const hipL = () => arm(Ls, [[-6, sh + 4], [-1.8, hipY]]);
+    ctx.moveTo(Ls, sh); ctx.lineTo(Rs, sh);
+    if (o.arms === 'hips') { hipL(); arm(Rs, [[6, sh + 4], [1.8, hipY]]); }
+    else if (o.arms === 'cross') { arm(Ls, [[-5.2, sh + 4.5], [3.2, sh + 3]]); arm(Rs, [[5.2, sh + 6], [-3.2, sh + 7]]); }
+    else if (o.arms === 'watch') { hipL(); arm(Rs, [[6, sh + 1.5], [2.5, sh - 3.5]]); }
+    else if (o.arms === 'point') { hipL(); arm(Rs, [[6, sh + 3], [8, sh + 8]]); }
+    else if (o.arms === 'chin') { arm(Rs, [[5, sh + 5], [2, sh - 1.5]]); arm(Ls, [[-6, sh + 4], [-6.5, hipY + 1]]); }
+    else if (o.umbrella) { arm(Ls, [[-5.5, sh + 6]]); arm(Rs, [[5, neckY - 2]]); }
+    else if (o.pose === 'dangle') { arm(Ls, [[-5.5, sh - 5], [-1.5, neckY - 9.5]]); arm(Rs, [[5.5, sh - 5], [1.5, neckY - 9.5]]); }
+    else if (o.armsUp) { const w = Math.sin(ph * 2) * 1.5; arm(Ls, [[-6.5, sh - 4.5], [-8, sh - 10.5]]); arm(Rs, [[6.5, sh - 4.5], [8, sh - 10.5 + w]]); }
+    else if (o.pose === 'fall') { arm(Ls, [[-5.5, sh - 1.5], [-8.5, sh - 5 + Math.sin(ph * 3) * 3]]); arm(Rs, [[5.5, sh - 1.5], [8.5, sh - 5 - Math.sin(ph * 3) * 3]]); }
+    else { arm(Ls, [[-5.5, sh + 6]]); arm(Rs, [[5.5, sh + 6]]); }
     ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, neckY - 4, 3.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc((o.tilt || 0), neckY - 4, 3.6, 0, 7); ctx.fill();
     if (o.hat) { ctx.fillStyle = '#D97706'; ctx.fillRect(-6, neckY - 7, 12, 1.8); ctx.fillRect(-3, neckY - 10.5, 6, 3.6); }
     if (o.umbrella) {
       ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(5, neckY - 2); ctx.lineTo(5, neckY - 17); ctx.stroke();
@@ -461,13 +479,13 @@ footer .badge img { height: 44px; }
     ctx.restore();
   }
   // speech bubbles are collected and drawn last, on top of everything
-  const say = (text, x, y, a) => { if (a > 0.02) BUBS.push([text, x, y, a]); };
+  const say = (text, x, y, a, left) => { if (a > 0.02) BUBS.push([text, x, y, a, left]); };
   function bubbles() {
     const fs = Math.round(clamp(13 * K / 1.4, 12, 17));
     ctx.font = `700 ${fs}px Outfit, system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    for (const [text, x, y, a] of BUBS) {
+    for (const [text, x, y, a, left] of BUBS) {
       const tw = ctx.measureText(text).width + fs * 1.1, bh = fs * 1.75;
-      const bx = clamp(x - tw / 2, 6, W - tw - 6);
+      const bx = clamp(left != null ? left : x - tw / 2, 6, W - tw - 6);
       ctx.globalAlpha = a; ctx.fillStyle = '#F8FAFC';
       rr(bx, y - bh - 5, tw, bh, bh / 2); ctx.fill();
       ctx.beginPath(); ctx.moveTo(clamp(x, bx + 10, bx + tw - 10) - 5, y - 6); ctx.lineTo(clamp(x, bx + 10, bx + tw - 10), y + 1); ctx.lineTo(clamp(x, bx + 10, bx + tw - 10) + 4, y - 6); ctx.fill();
@@ -476,13 +494,14 @@ footer .badge img { height: 44px; }
     ctx.globalAlpha = 1; BUBS = [];
   }
   // a brick of n cells with its top middle at (x, y)
-  function brick(x, y, n, k, tilt) {
+  function brick(x, y, n, k, tilt, a = 1) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
-    for (let i = 0; i < n; i++) cell((i - n / 2) * c * 0.8, 0, c * 0.8, k);
+    for (let i = 0; i < n; i++) cell((i - n / 2) * c * 0.8, 0, c * 0.8, k, 0, 0, a);
     ctx.restore();
   }
   const fadeIn = (u, a, b) => win(u, a, b, 0.035);
 
+  const cowboyAt = (u, camY) => ({x: W * 0.84 + Math.sin(u * 9) * 6, y: -0.25 * H + u * 1.2 * H - camY + H / 2});
   function cloud(x, y, s, a) {
     ctx.globalAlpha = a; ctx.fillStyle = '#8F88B8';
     ctx.beginPath();
@@ -726,13 +745,15 @@ footer .badge img { height: 44px; }
       }
     }
 
-    // a cowboy rides a brick down past the logo
-    if (u > 0.08 && u < 1.6) {
-      const y = -0.72 * H + (u - 0.08) * 1.55 * H - camY + H / 2, x = W * 0.84 + Math.sin(u * 9) * 6;
+    // a cowboy rides a brick down past the logo (the same fellow who sat on the scroll cue)
+    if (u > 0.012 && u < 1.6) {
+      const {x, y} = cowboyAt(u, camY);
       if (y > -60 && y < H + 60) {
-        brick(x, y, 3, 'm', Math.sin(u * 14) * 0.12);
-        stick(x, y + 1, {pose: 'crouch', armsUp: true, hat: true, ph: t * 4});
-        say('Yeehaw!', x, y - 30 * K, fadeIn(u, 0.2, 0.95));
+        brick(x, y, 3, 'm', Math.sin(u * 14) * 0.12, sstep(0.012, 0.05, u));
+        if (cue.mode !== 'wheee') {
+          stick(x, y + 1, {pose: 'crouch', armsUp: true, hat: true, ph: t * 4});
+          say('Yeehaw!', x, y - 30 * K, fadeIn(u, 0.1, 0.5));
+        }
       }
     }
     // two people ride bricks down the sides, pelting each other
@@ -931,9 +952,105 @@ footer .badge img { height: 44px; }
   document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
   // ---------- loop ----------
+  // ---------- a figure that hops onto the scroll cue if nobody scrolls ----------
+  // waits 2 s at the top, hops in, bounces on the mouse icon (squashing it) and nags;
+  // the moment you scroll it launches off yelling "Wheee!"
+  // each line shows ~2.6 s, then 3 s of quiet; the body language gets sassier as it goes
+  const NAG = [
+    ['Come on...', 'bounce'], ['Go for it!', 'bounce'], ['You know you wanna.', 'point'], ['1, 2, 3... go!', 'bounce'],
+    ['Anytime now...', 'hips'], ["I'm not getting any younger.", 'watch'], ["It's literally right there.", 'stomp'],
+    ['Wow. Okay.', 'cross'], ["Fine. I'll just sit here.", 'sit'], ['...still waiting.', 'sit'], ['Scroll. Down.', 'hips'],
+  ];
+  const SAY_ON = 2.6, CYCLE = 5.6;
+  const cue = {mode: 'wait', t0: performance.now() / 1000, drawn: false};
+  function cueFrame(now, scrolled) {
+    const t = now / 1000;
+    if (cue.mode === 'wait') { if (scrolled) cue.t0 = t; else if (t - cue.t0 > 3) { cue.mode = 'enter'; cue.t0 = t; } }
+    else if ((cue.mode === 'enter' || cue.mode === 'bounce') && scrolled) { cue.mode = 'wheee'; cue.t0 = t; cue.from = cue.pos; }
+    else if (cue.mode === 'enter' && t - cue.t0 > 1.7) { cue.mode = 'bounce'; cue.t0 = t; }
+    else if (cue.mode === 'wheee' && t - cue.t0 > (cue.onBrick ? 0.75 : 1.6)) { cue.mode = 'gone'; }
+    else if (cue.mode === 'gone' && !scrolled) { cue.mode = 'wait'; cue.t0 = t; }
+
+    if (cue.drawn) { tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, top.width, top.height); cue.drawn = false; }
+    let squash = 0;
+    if (cue.mode === 'enter' || cue.mode === 'bounce' || cue.mode === 'wheee') {
+      const sr = stage.getBoundingClientRect(), r = cueIcon.getBoundingClientRect();
+      const cx = r.left - sr.left + r.width / 2, iconTop = r.top - sr.top, ground = r.bottom - sr.top;
+      const e = t - cue.t0;
+      let x = cx, y = iconTop, pose = 'stand', arms = false, rot = 0, line = '', a = 1, dir = -1;
+      if (cue.mode === 'enter') {
+        // three hops in from the right, the last one onto the icon
+        const p = Math.min(1, e / 1.6), hop = Math.min(2, Math.floor(p * 3)), hp = p * 3 - hop;
+        const xs = [W + 30, cx + (W - cx) * 0.62, cx + (W - cx) * 0.28, cx];
+        x = lerp(xs[hop], xs[hop + 1], hp);
+        const base = hop === 2 ? lerp(ground, iconTop, hp) : ground;
+        y = base - Math.sin(hp * Math.PI) * 16 * K;
+        pose = hp > 0.08 && hp < 0.92 ? 'jump' : 'crouch';
+        if (p >= 1) { pose = 'crouch'; squash = 1; }
+      } else if (cue.mode === 'bounce') {
+        const ee = Math.max(0, e - 0.4), kRaw = Math.floor(ee / CYCLE), into = ee - kRaw * CYCLE;
+        const k = kRaw < NAG.length ? kRaw : NAG.length - 3 + ((kRaw - NAG.length) % 3);
+        const [txt, act] = NAG[k];
+        line = txt; a = into < SAY_ON ? Math.min(1, into / 0.15) : Math.max(0, 1 - (into - SAY_ON) / 0.3);
+        if (act === 'bounce' || act === 'stomp') {
+          // Luxo-style: hop up, land, squash the icon, look at the reader, repeat
+          const per = act === 'stomp' ? 0.55 : 1.05, ph = (e % per) / per;
+          const air = ph < 0.55 ? Math.sin((ph / 0.55) * Math.PI) : 0;
+          const room = Math.max(0, Math.min((act === 'stomp' ? 5 : 13) * K, iconTop - (ctaEl.getBoundingClientRect().bottom - sr.top) - 30 * K - 4));
+          y = iconTop - (reduce ? 0 : air * room);
+          pose = reduce ? 'stand' : ph < 0.55 ? (air > 0.15 ? 'jump' : 'crouch') : ph < 0.68 ? 'crouch' : 'stand';
+          squash = reduce ? 0 : ph >= 0.55 && ph < 0.72 ? (1 - (ph - 0.55) / 0.17) * (act === 'stomp' ? 0.7 : 1) : 0;
+          dir = Math.floor(e / per) % 4 === 3 ? 1 : -1;
+          if (k === 3 && pose === 'jump') arms = true;
+          if (act === 'stomp') cue.arms = 'point'; else cue.arms = null;
+          cue.tap = 0; cue.tilt = 0;
+        } else {
+          cue.arms = act === 'sit' ? 'chin' : act;
+          pose = act === 'sit' ? 'sit' : 'stand';
+          cue.tap = act === 'hips' || act === 'cross' ? Math.max(0, Math.sin(t * 9)) : 0;
+          cue.tilt = act === 'cross' || act === 'hips' ? Math.sin(t * 1.3) * 0.8 : 0;
+          dir = act === 'watch' ? 1 : -1;
+          if (act === 'sit') y = iconTop + 2;
+        }
+      } else {
+        // leap up onto the cowboy's falling brick if it's coming, otherwise up and away
+        const from = cue.from || {x: cx, y: iconTop};
+        const cb = cowboyAt(uS, camAt(uS) * H);
+        cue.onBrick = uS < 1.2 && cb.y < H * 0.9;
+        if (cue.onBrick) {
+          const p = Math.min(1, e / 0.75), q = 1 - (1 - p) * (1 - p);
+          x = lerp(from.x, cb.x, q); y = lerp(from.y, cb.y + 1, p) - Math.sin(p * Math.PI) * H * 0.18;
+          rot = Math.sin(p * Math.PI) * 6.28 * (p < 1 ? 1 : 0);
+        } else {
+          const p = Math.min(1, e / 1.3);
+          x = from.x + p * W * 0.4; y = from.y - Math.sin(p * Math.PI * 0.75) * H * 0.35 - p * p * H * 0.2; rot = p * 5;
+        }
+        pose = 'jump'; arms = true; dir = 1;
+        line = 'Wheee!'; a = Math.min(1, e / 0.1) * (1 - Math.max(0, (e - (cue.onBrick ? 0.6 : 1.2)) / 0.3));
+        if (e < 0.12) squash = 1 - e / 0.12;
+      }
+      cue.pos = {x, y};
+      const keep = ctx; ctx = tctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sassy = cue.mode === 'bounce' ? {arms: cue.arms, tap: cue.tap, tilt: cue.tilt} : {};
+      stick(x, y, {pose, armsUp: arms && !sassy.arms, ph: t * 6, dir, hat: true, ...sassy}, rot);
+      if (line) {
+        // above the figure when there's room under the buttons, otherwise beside it
+        const ctaB = ctaEl.getBoundingClientRect().bottom - sr.top;
+        if (cue.mode !== 'wheee' && iconTop - 34 * K - 34 < ctaB + 6) say(line, x + 8 * K, iconTop - 8 * K, Math.max(0, a), x + 8 * K);
+        else say(line, x + 20 * K, (cue.mode === 'wheee' ? y : iconTop) - 34 * K, Math.max(0, a));
+      }
+      bubbles();
+      ctx = keep;
+      cue.drawn = true;
+    }
+    cueIcon.style.transform = squash > 0 ? `translateY(${(squash * 5).toFixed(1)}px) scale(${(1 + squash * 0.18).toFixed(3)}, ${(1 - squash * 0.28).toFixed(3)})` : '';
+    cueIcon.style.transformOrigin = '50% 100%';
+  }
+
   let uS = 0, last = performance.now();
   const target = () => clamp((window.scrollY - story.offsetTop) / H, 0, U_END);
-  window.__tr = {set: (u) => { uS = u; }, frame: () => { frame(uS, performance.now() / 1000); layers2(uS); cardsFrame(); }, get u() { return uS; }};
+  window.__tr = {cue: (now, sc) => cueFrame(now, sc), cueState: cue, set: (u) => { uS = u; }, frame: () => { frame(uS, performance.now() / 1000); layers2(uS); cardsFrame(); }, get u() { return uS; }};
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const uT = target();
@@ -942,7 +1059,7 @@ footer .badge img { height: 44px; }
     if (Math.abs(uT - uS) < 0.0005) uS = uT;
     const storyVisible = window.scrollY < story.offsetTop + story.offsetHeight;
     if (!window.__frozen) {
-      if (storyVisible) { frame(uS, now / 1000); layers2(uS); }
+      if (storyVisible) { frame(uS, now / 1000); layers2(uS); cueFrame(now, uT > 0.02 || uS > 0.02); }
       cardsFrame();
     }
     requestAnimationFrame(loop);
