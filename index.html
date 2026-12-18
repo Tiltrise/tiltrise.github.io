@@ -47,8 +47,9 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance;
 .bar nav a.txt:hover { background: rgba(255, 255, 255, 0.08); }
 .bar nav a.gp { line-height: 0; margin-left: 4px; }
 .bar nav a.gp img { height: 38px; width: auto; }
+.bar nav a.gp.as img { height: 36px; margin: 0 1px; }
 .bar a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-@media (max-width: 560px) { .bar nav a.txt { display: none; } .bar nav a.gp img { height: 34px; } }
+@media (max-width: 560px) { .bar nav a.txt { display: none; } .bar nav a.gp img { height: 34px; } .bar nav a.gp.as img { height: 32px; } }
 
 /* ---------- the story ---------- */
 #story { position: relative; height: 1160svh; }
@@ -74,6 +75,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance;
 }
 .badge { display: inline-block; line-height: 0; border-radius: 10px; }
 .badge img { height: 56px; width: auto; }
+.badge.as img { height: 54px; margin: 1px 2px; }
 .ghost { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; background: rgba(20, 17, 31, 0.6); }
 .badge:focus-visible, .ghost:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .cue { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 11px/1 var(--hud); letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
@@ -144,6 +146,8 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance;
 footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--mute); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; }
 footer .badge img { height: 44px; }
+footer .badge.as img { height: 42px; margin: 1px 2px; }
+footer .badges { display: inline-flex; gap: 10px; align-items: center; }
 @media (max-width: 820px) { .kit { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .cue i::after { animation: none; } }
 </style>
@@ -156,6 +160,7 @@ footer .badge img { height: 44px; }
     <a class="txt" href="#scenes">Scenes</a>
     <a class="txt" href="#press">Press kit</a>
     <a class="gp" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="129" height="38"></a>
+    <a class="gp as" href="https://apps.apple.com/app/id6843460172" target="_blank" rel="noopener"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>
   </nav>
 </div>
 
@@ -174,6 +179,7 @@ footer .badge img { height: 44px; }
       <p class="lede">A free physics stacking game. Blocks of all shapes fall from the sky onto a balance beam, pushed around by the weather. One wrong move and the whole tower topples over.</p>
       <div class="cta pe">
         <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="190" height="56"></a>
+        <a class="badge as" href="https://apps.apple.com/app/id6843460172" target="_blank" rel="noopener"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>
         <a class="ghost" href="#press">Press kit</a>
       </div>
       <div class="cue" aria-hidden="true"><i id="cueIcon"></i>Scroll</div>
@@ -290,7 +296,8 @@ footer .badge img { height: 44px; }
 <footer>
   <div class="wrap">
     <span>© 2026 Tilt Rise</span>
-    <a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="149" height="44"></a>
+    <span class="badges"><a class="badge" href="https://play.google.com/store/apps/details?id=com.warriordm.tiltrise" target="_blank" rel="noopener"><img src="assets/google-play-badge.png" alt="Get it on Google Play" width="149" height="44"></a>
+    <a class="badge as" href="https://apps.apple.com/app/id6843460172" target="_blank" rel="noopener"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a></span>
     <span><a href="privacy.html">Privacy policy</a></span>
   </div>
 </footer>
